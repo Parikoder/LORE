@@ -337,27 +337,11 @@ footer .tamil{font-size:20px;color:#fff;font-weight:850}
   .field{min-height:52px;padding:14px 15px;font-size:16px}
   .eyebrow{font-size:11px;letter-spacing:.13em;padding:7px 11px}
 
-  /* Entry: a composed phone hero, not a shrunken desktop stack.
-     display:contents lets the crest sit between headline and lede/form. */
-  .entry{min-height:100svh;align-items:start;padding:calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom))}
-  .entry-shell{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
-  .entry-copy{display:contents}
-  .entry-copy>.eyebrow{grid-row:1;justify-self:start}
-  .entry h1{grid-row:2;font-size:clamp(47px,13.4vw,58px);line-height:.97;margin:15px 0 18px}
-  .entry-art{grid-row:3;width:min(252px,66vw);justify-self:center;margin:2px 0 20px}
-  .entry-art::before{inset:6% -3% -2% 7%;border-radius:30px;transform:rotate(4deg)}
-  .crest-card{padding:10px;border-radius:27px;transform:rotate(-2.5deg)}
-  .entry .crest{border-radius:19px}
-  .crest-caption{padding:11px 4px 2px;font-size:14px}
-  .crest-caption span:last-child{font-size:10.5px;letter-spacing:.1em}
-  .art-chip{font-size:11.5px;padding:8px 11px;max-width:62%}
-  .art-chip.one{left:-8px;top:20px;transform:rotate(-5deg)}
-  .art-chip.two{right:-8px;bottom:42px;transform:rotate(4deg)}
-  .entry .lede{grid-row:4;font-size:16.5px;line-height:1.52;margin:0 2px 16px;max-width:none}
-  .entry form{grid-row:5;gap:10px;padding:16px;border-radius:24px;box-shadow:0 22px 52px rgba(18,18,17,.13)}
-  .entry .or{margin:0}
-  .marquee{grid-row:6;margin-top:20px;padding:11px 0}
-  .marquee-track{gap:30px;font-size:27px}
+  .entry{padding:28px 16px 24px}
+  .entry h1{font-size:clamp(50px,15vw,72px)}
+  .entry form{padding:18px;border-radius:24px}
+  .art-chip.one{left:-4px}
+  .art-chip.two{right:-2px}
 
   /* App-like bottom navigation: brand seal + all four destinations, one row. */
   nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));top:auto;z-index:60;padding:0}
@@ -434,9 +418,6 @@ footer .tamil{font-size:20px;color:#fff;font-weight:850}
   .toast{bottom:calc(88px + env(safe-area-inset-bottom));width:calc(100vw - 32px)}
 }
 @media(max-width:380px){
-  .entry h1{font-size:47px}
-  .entry-art{width:min(234px,66vw)}
-  .art-chip{font-size:11px;padding:7px 10px}
   .brand .seal{width:37px;height:37px}
   .nav-links button{font-size:12.5px;padding-left:2px;padding-right:2px}
   .feed-head h2{font-size:54px}
@@ -461,7 +442,6 @@ footer .tamil{font-size:20px;color:#fff;font-weight:850}
       <button class="btn red block" type="submit">Enter the archive →</button>
       <p class="or">or</p>
       <button class="btn ghost block" type="button" id="entry-anon">Enter anonymously</button>
-      <button class="btn ghost block hidden" type="button" id="install-app">Install Lore Manager</button>
     </form>
     </div>
     <div class="entry-art" aria-hidden="true">
