@@ -584,7 +584,7 @@ footer .tamil{font-size:20px;color:#fff;font-weight:850}
           </div>
         </div>
 
-        <label>Files <span class="hint">(audio of the story being told, photos, evidence. Up to 2 MB each)</span></label>
+        <label>Files <span class="hint">(audio of the story being told, photos, evidence. Images up to 50 MB, audio up to 2 MB)</span></label>
         <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add audio or photo files">
           Tap to add audio or photos, or drop them here
         </div>
@@ -674,26 +674,48 @@ const LoreStore = (() => {
     if (!r.ok) throw new Error('Firestore ' + r.status);
     return r.json();
   }
-  async function fileToBase64(file){
-    const bytes = new Uint8Array(await file.arrayBuffer());
+  async function bytesToBase64(bytes){
     let binary = '';
     for (let i = 0; i < bytes.length; i += 0x8000) {
       binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     }
     return btoa(binary);
   }
-  async function uploadFile(loreId, att){
-    const driveRes = await fetch('/api/drive-upload', {
+  async function driveUploadRequest(payload){
+    const r = await fetch('/api/drive-upload', {
       method:'POST', headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({
-        loreId, name:att.name, mimeType:att.file.type || 'application/octet-stream',
-        data: await fileToBase64(att.file)
-      })
+      body: JSON.stringify(payload)
     });
-    const drive = await driveRes.json().catch(() => null);
-    if (driveRes.ok && drive && drive.ok && drive.url) return drive.url;
-    if (!drive || drive.code !== 'drive_not_configured') {
-      throw new Error((drive && drive.error) || 'Google Drive upload failed');
+    const result = await r.json().catch(() => null);
+    return { ok:r.ok && result && result.ok, result };
+  }
+  async function uploadFile(loreId, att){
+    const mimeType = att.file.type || 'application/octet-stream';
+    const CHUNK = 1536 * 1024;
+    if (att.file.size > CHUNK) {
+      const uploadId = loreId + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      const total = Math.ceil(att.file.size / CHUNK);
+      for (let index = 0; index < total; index++) {
+        const slice = att.file.slice(index * CHUNK, Math.min(att.file.size, (index + 1) * CHUNK));
+        const data = await bytesToBase64(new Uint8Array(await slice.arrayBuffer()));
+        const sent = await driveUploadRequest({ action:'chunk', loreId, uploadId, index, total, name:att.name, mimeType, data });
+        if (!sent.ok) {
+          if (sent.result && sent.result.code === 'drive_not_configured') break;
+          throw new Error((sent.result && sent.result.error) || 'Google Drive upload failed');
+        }
+        if (index === total - 1) {
+          const done = await driveUploadRequest({ action:'finalize', loreId, uploadId, total, name:att.name, mimeType, size:att.file.size });
+          if (done.ok && done.result.url) return done.result.url;
+          throw new Error((done.result && done.result.error) || 'Google Drive upload failed');
+        }
+      }
+    } else {
+      const data = await bytesToBase64(new Uint8Array(await att.file.arrayBuffer()));
+      const sent = await driveUploadRequest({ loreId, name:att.name, mimeType, data });
+      if (sent.ok && sent.result.url) return sent.result.url;
+      if (!sent.result || sent.result.code !== 'drive_not_configured') {
+        throw new Error((sent.result && sent.result.error) || 'Google Drive upload failed');
+      }
     }
     // Temporary fallback only until DRIVE_UPLOAD_URL is configured in Vercel.
     const safe = att.name.replace(/[^\w.\-]+/g, '_');
@@ -1023,8 +1045,9 @@ $('#post-date-unknown').addEventListener('change', e => {
   if (e.target.checked) $('#post-date').value = '';
 });
 
-/* attachments: audio + photos as data URLs, 2 MB guard each */
-const MAX_FILE = 2 * 1024 * 1024;
+/* attachments: images up to 50 MB (chunked to Drive), audio up to 2 MB */
+const MAX_IMAGE_FILE = 50 * 1024 * 1024;
+const MAX_AUDIO_FILE = 2 * 1024 * 1024;
 function renderFiles(){
   $('#file-list').innerHTML = state.files.map((f, i) =>
     '<li><span>' + (f.kind === 'audio' ? 'Audio' : 'Photo') + '</span>' +
@@ -1041,9 +1064,10 @@ function addFiles(fileList){
   [...fileList].forEach(file => {
     const kind = file.type.startsWith('audio/') ? 'audio' : file.type.startsWith('image/') ? 'image' : null;
     if (!kind){ errs.push(file.name + ' is not audio or a photo.'); return; }
-    if (file.size > MAX_FILE){ errs.push(file.name + ' is over 2 MB. Trim it and try again.'); return; }
+    const limit = kind === 'image' ? MAX_IMAGE_FILE : MAX_AUDIO_FILE;
+    if (file.size > limit){ errs.push(file.name + ' is over ' + (kind === 'image' ? '50' : '2') + ' MB. Trim it and try again.'); return; }
     const reader = new FileReader();
-    reader.onload = () => { state.files.push({ kind, name:file.name, size:file.size, dataUrl:reader.result, file }); renderFiles(); };
+    reader.onload = () => { state.files.push({ kind, name:file.name, size:file.size, dataUrl:file.size <= MAX_AUDIO_FILE ? reader.result : '', file }); renderFiles(); };
     reader.onerror = () => { $('#err-files').textContent = 'Could not read ' + file.name + '.'; };
     reader.readAsDataURL(file);
   });

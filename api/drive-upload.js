@@ -1,4 +1,4 @@
-const MAX_BASE64_LENGTH = Math.ceil((2 * 1024 * 1024 * 4) / 3) + 8;
+const MAX_CHUNK_BASE64_LENGTH = Math.ceil((2 * 1024 * 1024 * 4) / 3) + 8;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
@@ -6,20 +6,30 @@ export default async function handler(req, res) {
   const endpoint = process.env.DRIVE_UPLOAD_URL;
   if (!endpoint) return res.status(503).json({ ok: false, code: 'drive_not_configured', error: 'Google Drive upload is not configured yet.' });
 
-  const { name, mimeType, data, loreId } = req.body || {};
-  if (!name || !/^(image|audio)\//.test(mimeType || '') || !data || data.length > MAX_BASE64_LENGTH) {
-    return res.status(400).json({ ok: false, error: 'Only image/audio files up to 2 MB are allowed.' });
+  const body = req.body || {};
+  const { action, name, mimeType, data, loreId, uploadId, index, total, size } = body;
+  const isImage = /^image\//.test(mimeType || '');
+  const isAudio = /^audio\//.test(mimeType || '');
+  if (!name || (!isImage && !isAudio)) {
+    return res.status(400).json({ ok: false, error: 'Only image and audio files are allowed.' });
+  }
+  if (action === 'finalize') {
+    if (!isImage || !uploadId || !total || Number(size) > 50 * 1024 * 1024) {
+      return res.status(400).json({ ok: false, error: 'Images can be up to 50 MB.' });
+    }
+  } else if (!data || data.length > MAX_CHUNK_BASE64_LENGTH) {
+    return res.status(400).json({ ok: false, error: 'Upload chunk is too large.' });
   }
 
   try {
     const upstream = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ name, mimeType, data, loreId }),
+      body: JSON.stringify({ action, name, mimeType, data, loreId, uploadId, index, total, size }),
       redirect: 'follow'
     });
     const result = await upstream.json().catch(() => null);
-    if (!result || !result.ok || !result.url) {
+    if (!result || !result.ok || (action !== 'chunk' && !result.url)) {
       return res.status(502).json({ ok: false, error: (result && result.error) || 'Google Drive upload failed.' });
     }
     return res.status(200).json(result);
