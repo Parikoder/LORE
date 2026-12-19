@@ -255,7 +255,7 @@ textarea.field{min-height:170px;resize:vertical;line-height:1.65}
 .lore-body::first-letter{font-size:3.1em;float:left;line-height:.82;padding:5px 12px 0 0;color:var(--red);font-weight:950}
 .attach{margin:24px 0}
 .attach audio{width:100%}
-.attach img{max-width:100%;border-radius:22px;border:1px solid rgba(18,18,17,.12);display:block;box-shadow:0 22px 50px rgba(18,18,17,.14)}
+.attach img,.attach video{max-width:100%;border-radius:22px;border:1px solid rgba(18,18,17,.12);display:block;box-shadow:0 22px 50px rgba(18,18,17,.14)}
 .attach figcaption{font-size:13px;color:var(--muted);margin-top:8px;font-weight:650}
 .comments{
   margin:42px calc(50% - 50vw) 0;padding:74px max(22px,calc((100vw - 1120px)/2 + 22px)) 84px;
@@ -297,6 +297,21 @@ textarea.field{min-height:170px;resize:vertical;line-height:1.65}
 .file-list button{border:0;background:none;cursor:pointer;color:var(--red-dark);font-weight:850;padding:6px}
 .toggle-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .toggle-row .seg{flex:none}
+
+/* ---------- memes ---------- */
+#view-memes{padding-bottom:76px}
+.meme-form{margin-top:26px}
+.meme-preview{margin-top:16px}
+.meme-preview img,.meme-preview video{max-width:100%;max-height:420px;border-radius:22px;border:1px solid rgba(18,18,17,.12);display:block;box-shadow:0 22px 50px rgba(18,18,17,.14);background:#000}
+.meme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:22px 0 0}
+.meme-card{background:linear-gradient(160deg,#fffdf8,#fbf6ea);border:1px solid rgba(18,18,17,.11);border-radius:var(--r-card);padding:20px;box-shadow:0 22px 52px rgba(18,18,17,.10);overflow:hidden}
+.meme-card img,.meme-card video{width:100%;max-height:520px;object-fit:contain;border-radius:20px;background:#111;display:block}
+.meme-card h3{margin:16px 0 4px;font-size:clamp(24px,3vw,34px);font-weight:950;overflow-wrap:anywhere}
+.meme-card .meta{margin-top:14px;padding-top:0}
+.meme-actions{margin-top:16px}
+.meme-pending{padding:44px 20px;text-align:center;color:var(--muted);font-weight:750;border:1.5px dashed rgba(18,18,17,.28);border-radius:20px;background:rgba(255,255,255,.7)}
+@media(max-width:900px){.meme-grid{grid-template-columns:1fr}}
+@media(max-width:620px){#view-memes{padding-bottom:34px}.meme-card{padding:16px;border-radius:26px}}
 
 /* ---------- about / footer ---------- */
 .about{
@@ -345,13 +360,13 @@ footer .tamil{font-size:20px;color:#fff;font-weight:850}
   .art-chip.one{left:-4px}
   .art-chip.two{right:-2px}
 
-  /* App-like bottom navigation: brand seal + all four destinations, one row. */
+  /* App-like bottom navigation: brand seal + all five destinations, one row. */
   nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));top:auto;z-index:60;padding:0}
   .nav-in{padding:7px;border-radius:24px;gap:5px;box-shadow:0 22px 52px rgba(18,18,17,.20)}
   .brand{padding:2px;border-radius:15px;flex:none}
   .brand .seal{width:40px;height:40px;border-radius:12px}
   .brand span{display:none}
-  .nav-links{flex:1;min-width:0;margin-left:0;display:grid;grid-template-columns:1.18fr 1.05fr .72fr minmax(52px,.9fr);gap:3px}
+  .nav-links{flex:1;min-width:0;margin-left:0;display:grid;grid-template-columns:1.12fr 1fr .68fr .68fr minmax(48px,.85fr);gap:3px}
   .nav-links button{min-height:46px;padding:7px 4px;font-size:13px;line-height:1.08;white-space:normal}
   .name-chip{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap !important}
 
@@ -469,6 +484,7 @@ footer .tamil{font-size:20px;color:#fff;font-weight:850}
       <div class="nav-links">
         <button data-nav="feed">The Register</button>
         <button data-nav="post">Post a lore</button>
+        <button data-nav="memes">Memes</button>
         <button data-nav="about">About</button>
         <button class="name-chip" id="name-chip" title="Change your name"></button>
       </div>
@@ -576,6 +592,43 @@ footer .tamil{font-size:20px;color:#fff;font-weight:850}
 
         <button class="btn red block" type="submit" id="post-submit" style="margin-top:22px">Preserve this lore</button>
       </form>
+    </section>
+
+    <!-- MEMES -->
+    <section id="view-memes" class="hidden" aria-label="School memes">
+      <div class="feed-head">
+        <div>
+          <span class="eyebrow">The corridor wall</span>
+          <h2><span class="shine-text">Memes</span></h2>
+          <p>Images and videos from school life, up to 50 MB each. Signed or anonymous — the wall does not judge.</p>
+        </div>
+      </div>
+      <form class="sheet meme-form" id="meme-form" novalidate>
+        <label for="meme-caption">Caption <span class="hint">(optional)</span></label>
+        <input class="field" id="meme-caption" type="text" maxlength="90" placeholder="Say it like the last bench would">
+        <label>Image or video <span class="hint">(one file, up to 50 MB)</span></label>
+        <div class="drop" id="meme-drop" tabindex="0" role="button" aria-label="Add a meme image or video">
+          Tap to add an image or video, or drop it here
+        </div>
+        <input type="file" id="meme-file-input" accept="image/*,video/*" class="hidden" aria-hidden="true" tabindex="-1">
+        <div class="meme-preview hidden" id="meme-preview"></div>
+        <ul class="file-list" id="meme-file-list"></ul>
+        <p class="err-msg" id="err-meme-file" role="alert"></p>
+        <label>Posting as</label>
+        <div class="toggle-row">
+          <div class="seg" role="group" aria-label="Post meme as">
+            <button type="button" id="meme-as-name" aria-pressed="true"></button>
+            <button type="button" id="meme-as-anon" aria-pressed="false">Anonymous</button>
+          </div>
+        </div>
+        <button class="btn red block" type="submit" id="meme-submit" style="margin-top:22px">Post this meme</button>
+      </form>
+      <p class="count-line" id="meme-count-line" aria-live="polite"></p>
+      <div class="meme-grid" id="meme-list"></div>
+      <div id="meme-empty" class="empty hidden">
+        <h3>The wall is blank.</h3>
+        <p>No memes yet. First one sets the standard — make it count.</p>
+      </div>
     </section>
 
     <!-- ABOUT -->
@@ -730,7 +783,8 @@ const LoreStore = (() => {
       attachments.push({ kind:att.kind, name:att.name, size:att.size, url });
     }
     const doc = { author:lore.author, subject:lore.subject, story:lore.story,
-      happened:lore.happened, postedAt:lore.postedAt, attachments };
+      happened:lore.happened || null, postedAt:lore.postedAt, attachments,
+      type:lore.type || 'lore', caption:lore.caption || '' };
     await fsCreate('/lores?documentId=' + encodeURIComponent(lore.id), doc);
     remoteLores = remoteLores.filter(l => l.id !== lore.id);
     remoteLores.unshift({ id:lore.id, comments:lore.comments || [], ...doc });
@@ -772,13 +826,18 @@ const LoreStore = (() => {
       } catch(e){ remoteOk = false; }
       return remoteOk;
     },
-    listLores(){
+    listAll(){
       const mine = read(KEYS.lores, []);
       const pending = read('loreManager.v1.pendingComments', {});
       const remote = remoteLores.map(l => ({ ...l, comments:[...(l.comments || []), ...(pending[l.id] || [])] }));
       const remoteIds = new Set(remote.map(l => l.id));
       const localOnly = mine.filter(l => !remoteIds.has(l.id));
       return [...remote, ...localOnly];
+    },
+    listLores(){ return this.listAll().filter(l => l.type !== 'meme'); },
+    listMemes(){
+      return this.listAll().filter(l => l.type === 'meme')
+        .sort((a,b) => new Date(b.postedAt) - new Date(a.postedAt));
     },
     async addLore(lore){
       try {
@@ -816,7 +875,7 @@ const LoreStore = (() => {
 /* ================= UI ================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const state = { name:'', sort:'new', query:'', openId:null, postAsAnon:false, commentAsAnon:false, files:[] };
+const state = { name:'', sort:'new', query:'', openId:null, detailReturn:'feed', postAsAnon:false, commentAsAnon:false, memeAsAnon:false, files:[], memeFile:null, memePreviewUrl:null };
 
 const fmtDate = iso => {
   if (!iso) return null;
@@ -836,11 +895,13 @@ function metaHTML(lore){
   const happened = fmtDate(lore.happened);
   const audio = (lore.attachments || []).filter(a => a.kind === 'audio').length;
   const photo = (lore.attachments || []).filter(a => a.kind === 'image').length;
+  const video = (lore.attachments || []).filter(a => a.kind === 'video').length;
   const bits = [
     '<span class="who">' + esc(lore.author || 'Anonymous') + '</span>',
     happened ? '<span>happened ' + happened + '</span>' : '<span>date unknown</span>',
     audio ? '<span class="mark">' + iconAudio + audio + ' audio</span>' : '',
     photo ? '<span class="mark">' + iconPhoto + photo + (photo === 1 ? ' photo' : ' photos') + '</span>' : '',
+    video ? '<span class="mark">' + iconPhoto + video + (video === 1 ? ' video' : ' videos') + '</span>' : '',
     '<span class="mark">' + iconComment + (lore.comments || []).length + ((lore.comments || []).length === 1 ? ' upgrade' : ' upgrades') + '</span>',
   ];
   return '<div class="meta">' + bits.filter(Boolean).join('') + '</div>';
@@ -848,19 +909,20 @@ function metaHTML(lore){
 
 /* ---------- views ---------- */
 function show(view){
-  ['feed','detail','post','about'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
+  ['feed','detail','post','memes','about'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
   document.querySelectorAll('[data-nav]').forEach(b => {
     if (b.closest('nav')) b.setAttribute('aria-current', b.dataset.nav === view ? 'page' : 'false');
   });
   window.scrollTo({ top:0, behavior:'smooth' });
   if (view === 'feed') renderFeed();
+  if (view === 'memes') renderMemes();
 }
 document.addEventListener('click', e => {
   const nav = e.target.closest('[data-nav]');
   if (nav) show(nav.dataset.nav);
 });
 $('#brand-btn').addEventListener('click', () => show('feed'));
-$('#back-btn').addEventListener('click', () => show('feed'));
+$('#back-btn').addEventListener('click', () => show(state.detailReturn || 'feed'));
 
 /* ---------- entry ---------- */
 function enter(name){
@@ -872,6 +934,7 @@ function enter(name){
   show('feed');
   LoreStore.refresh().then(ok => {
     renderFeed();
+    renderMemes();
     setMarquee();
     if (!ok) setTimeout(() => toast('Shared register unreachable — showing this device only. Rules/bucket may not be set up yet.'), 3600);
   });
@@ -887,7 +950,8 @@ function syncIdentity(){
   $('#name-chip').textContent = state.name || 'Anonymous';
   $('#post-as-name').textContent = state.name || 'No name set';
   $('#comment-as-name').textContent = state.name || 'No name set';
-  if (!state.name){ setPostAs(true); setCommentAs(true); }
+  $('#meme-as-name').textContent = state.name || 'No name set';
+  if (!state.name){ setPostAs(true); setCommentAs(true); setMemeAs(true); }
 }
 $('#entry-form').addEventListener('submit', e => {
   e.preventDefault();
@@ -994,18 +1058,20 @@ function observeReveals(){
 
 /* ---------- detail + comments ---------- */
 function openLore(id){
-  const lore = LoreStore.listLores().find(l => l.id === id);
+  const lore = LoreStore.listAll().find(l => l.id === id);
   if (!lore) return;
   state.openId = id;
   const attachments = (lore.attachments || []).map(a => a.kind === 'audio'
     ? '<figure class="attach"><audio controls preload="metadata" src="' + esc(a.url || a.dataUrl || '') + '"></audio><figcaption>' + esc(a.name) + '</figcaption></figure>'
-    : '<figure class="attach"><img src="' + esc(a.url || a.dataUrl || '') + '" alt="' + esc(a.name) + '"><figcaption>' + esc(a.name) + '</figcaption></figure>'
+    : a.kind === 'video'
+      ? '<figure class="attach"><video controls preload="metadata" playsinline src="' + esc(a.url || a.dataUrl || '') + '"></video><figcaption>' + esc(a.name) + '</figcaption></figure>'
+      : '<figure class="attach"><img src="' + esc(a.url || a.dataUrl || '') + '" alt="' + esc(a.name) + '"><figcaption>' + esc(a.name) + '</figcaption></figure>'
   ).join('');
   $('#detail-body').innerHTML =
     '<article class="lore-full">' +
-      '<span class="no">From the register</span>' +
-      '<h2>' + esc(lore.subject) + '</h2>' + metaHTML(lore) +
-      '<p class="lore-body">' + esc(lore.story) + '</p>' + attachments +
+      '<span class="no">' + (lore.type === 'meme' ? 'From the meme wall' : 'From the register') + '</span>' +
+      '<h2>' + esc(lore.type === 'meme' ? (lore.caption || 'Meme') : lore.subject) + '</h2>' + metaHTML(lore) +
+      (lore.type === 'meme' ? '' : '<p class="lore-body">' + esc(lore.story) + '</p>') + attachments +
     '</article>';
   renderComments(lore);
   show('detail');
@@ -1132,6 +1198,122 @@ $('#post-form').addEventListener('submit', async e => {
   openLore(lore.id);
 });
 
+
+
+/* ---------- memes ---------- */
+const MAX_MEME_FILE = 50 * 1024 * 1024;
+function setMemeAs(anon){
+  state.memeAsAnon = anon;
+  $('#meme-as-name').setAttribute('aria-pressed', !anon);
+  $('#meme-as-anon').setAttribute('aria-pressed', anon);
+}
+$('#meme-as-name').addEventListener('click', () => state.name ? setMemeAs(false) : toast('You entered anonymously. Set a name from the top bar first.'));
+$('#meme-as-anon').addEventListener('click', () => setMemeAs(true));
+function memeMediaHTML(meme){
+  const a = (meme.attachments || [])[0];
+  const src = a && (a.url || a.dataUrl);
+  if (!a || !src) return '<div class="meme-pending">Saved on this device — media uploads when the shared wall is reachable.</div>';
+  return a.kind === 'video'
+    ? '<video controls preload="metadata" playsinline src="' + esc(src) + '"></video>'
+    : '<img loading="lazy" src="' + esc(src) + '" alt="' + esc(meme.caption || a.name || 'Meme') + '">';
+}
+function renderMemes(){
+  const memes = LoreStore.listMemes();
+  $('#meme-count-line').textContent = memes.length
+    ? memes.length + (memes.length === 1 ? ' meme' : ' memes') + ' on the wall' + (LoreStore.isShared() ? ' · shared with everyone' : '')
+    : '';
+  $('#meme-empty').classList.toggle('hidden', memes.length > 0);
+  $('#meme-list').innerHTML = memes.map(meme =>
+    '<article class="meme-card reveal">' + memeMediaHTML(meme) +
+      (meme.caption ? '<h3>' + esc(meme.caption) + '</h3>' : '') +
+      '<div class="meta"><span class="who">' + esc(meme.author || 'Anonymous') + '</span>' +
+      '<span>' + (fmtDate(meme.postedAt) || '') + '</span>' +
+      '<span class="mark">' + iconComment + (meme.comments || []).length + ((meme.comments || []).length === 1 ? ' comment' : ' comments') + '</span></div>' +
+      '<div class="meme-actions"><button class="btn" type="button" data-open-meme="' + esc(meme.id) + '">Comments</button></div>' +
+    '</article>').join('');
+  observeReveals();
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-open-meme]');
+  if (!btn) return;
+  state.detailReturn = 'memes';
+  $('#back-btn').textContent = '← Back to memes';
+  openLore(btn.dataset.openMeme);
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-open]')){ state.detailReturn = 'feed'; $('#back-btn').textContent = '← Back to the register'; }
+});
+function clearMemeFile(){
+  if (state.memePreviewUrl) URL.revokeObjectURL(state.memePreviewUrl);
+  state.memeFile = null; state.memePreviewUrl = null;
+  $('#meme-preview').innerHTML = '';
+  $('#meme-preview').classList.add('hidden');
+  $('#meme-file-list').innerHTML = '';
+}
+function setMemeFile(file){
+  $('#err-meme-file').textContent = '';
+  if (!file) return;
+  const kind = file.type.startsWith('image/') ? 'image' : file.type.startsWith('video/') ? 'video' : null;
+  if (!kind){ $('#err-meme-file').textContent = file.name + ' is not an image or video. Memes are pictures and clips only.'; return; }
+  if (file.size > MAX_MEME_FILE){ $('#err-meme-file').textContent = file.name + ' is over 50 MB. Trim or compress it and try again.'; return; }
+  clearMemeFile();
+  state.memeFile = { kind, name:file.name, size:file.size, file };
+  state.memePreviewUrl = URL.createObjectURL(file);
+  $('#meme-preview').innerHTML = kind === 'video'
+    ? '<video controls preload="metadata" playsinline src="' + state.memePreviewUrl + '"></video>'
+    : '<img src="' + state.memePreviewUrl + '" alt="Meme preview">';
+  $('#meme-preview').classList.remove('hidden');
+  $('#meme-file-list').innerHTML = '<li><span>' + (kind === 'video' ? 'Video' : 'Image') + '</span>' +
+    '<span class="grow">' + esc(file.name) + '</span>' +
+    '<span>' + (file.size >= 1024 * 1024 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB') + '</span>' +
+    '<button type="button" id="meme-remove-file" aria-label="Remove ' + esc(file.name) + '">Remove</button></li>';
+  $('#meme-remove-file').addEventListener('click', clearMemeFile);
+}
+const memeDrop = $('#meme-drop'), memeFileInput = $('#meme-file-input');
+memeDrop.addEventListener('click', () => memeFileInput.click());
+memeDrop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); memeFileInput.click(); } });
+memeFileInput.addEventListener('change', () => { setMemeFile(memeFileInput.files[0]); memeFileInput.value = ''; });
+['dragover','dragenter'].forEach(ev => memeDrop.addEventListener(ev, e => { e.preventDefault(); memeDrop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => memeDrop.addEventListener(ev, e => { e.preventDefault(); memeDrop.classList.remove('over'); }));
+memeDrop.addEventListener('drop', e => setMemeFile(e.dataTransfer.files[0]));
+$('#meme-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!state.memeFile){ $('#err-meme-file').textContent = 'Pick an image or video first — a meme needs its picture.'; memeDrop.focus(); return; }
+  if (state.memePosting) return;
+  const caption = $('#meme-caption').value.trim();
+  const att = { ...state.memeFile, dataUrl:'' };
+  if (att.file.size <= 2 * 1024 * 1024){
+    att.dataUrl = await new Promise(resolve => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result); r.onerror = () => resolve('');
+      r.readAsDataURL(att.file);
+    });
+  }
+  const meme = {
+    id: 'meme-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    type: 'meme',
+    author: state.memeAsAnon ? 'Anonymous' : state.name,
+    caption,
+    subject: (caption || 'Meme').slice(0, 90),
+    story: caption ? 'Meme from the corridor wall: ' + caption : 'A meme from the corridor wall of the school archive.',
+    happened: null,
+    postedAt: new Date().toISOString(),
+    attachments: [att],
+    comments: []
+  };
+  state.memePosting = true;
+  $('#meme-submit').disabled = true;
+  toast('Posting… uploading the meme, then pinning it to the wall.');
+  const res = await LoreStore.addLore(meme);
+  state.memePosting = false;
+  $('#meme-submit').disabled = false;
+  if (!res.ok){ toast('Could not save. This device storage may be full. Try a smaller file.'); return; }
+  e.target.reset();
+  clearMemeFile();
+  renderMemes();
+  toast(res.shared ? 'Pinned to the wall for everyone.'
+    : 'Saved on this device only — ' + (res.error || 'shared wall unreachable') + '. It will retry when you reopen the app.');
+});
 
 /* ---------- story character: hand lifts out of the typing area ---------- */
 (function storyHandLift(){
