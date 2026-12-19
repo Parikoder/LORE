@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LORE MANAGER, பள்ளிகளின் கதை</title>
+<meta name="description" content="We all leave school one day. The stories shouldn't. A register of school lores, preserved by the people who lived them.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LORE MANAGER — பள்ளிகளின் கதை">
+<meta property="og:description" content="We all leave school one day. The stories shouldn't. Post a school lore, add the date it happened, attach audio or photos, and let witnesses upgrade it.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#191510">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' rx='88' fill='%23191510'/%3E%3Cpath d='M200 118 C168 94 120 90 84 106 V292 C120 276 168 280 200 304 C232 280 280 276 316 292 V106 C280 90 232 94 200 118Z' fill='none' stroke='%23efe3c8' stroke-width='13' stroke-linejoin='round'/%3E%3Cpath d='M200 118 V304' stroke='%23efe3c8' stroke-width='8'/%3E%3Cg fill='none' stroke='%23d4a437' stroke-width='7'%3E%3Cellipse cx='200' cy='202' rx='52' ry='21'/%3E%3Cellipse cx='200' cy='202' rx='52' ry='21' transform='rotate(60 200 202)'/%3E%3Cellipse cx='200' cy='202' rx='52' ry='21' transform='rotate(120 200 202)'/%3E%3C/g%3E%3Ccircle cx='200' cy='202' r='10' fill='%23d4a437'/%3E%3C/svg%3E">
+<style>
+/* Hallmark · genre: editorial · theme: custom paper register · signature: vintage school ledger, crest seal, ruled stock */
+/* Hallmark · waive 27 · user standing rule · his device runs reduce-motion and animations he asked for must play; content is visible by default */
+/* Hallmark · waive 67 · wordmark · LORE MANAGER is the crest wordmark, capitals are the brand voice */
+/* critique: P5 H4 E5 S5 R5 V4 */
+:root{
+  --stock:#f3ecdc; --stock-deep:#e9e0ca; --card:#fbf7ec; --field:#fffdf6;
+  --ink:#191510; --ink-soft:#4a4234; --muted:#6b6250; --line:#d8cdb2; --line-strong:#b8a982;
+  --gold:#b8862b; --gold-bright:#d4a437; --accent:#b3392e; --cream:#efe3c8;
+  --frost:rgba(251,247,236,.82); --scrim:rgba(25,21,16,.45);
+  --spot:rgba(212,164,55,.20); --shadow:rgba(25,21,16,.18); --shadow-deep:rgba(25,21,16,.28);
+  --serif:Georgia,'Iowan Old Style','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  --spring:cubic-bezier(.22,1.36,.36,1); --ease:cubic-bezier(.25,.8,.25,1);
+  --r-card:16px; --r-field:12px; --r-pill:999px;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.55;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px),
+    linear-gradient(to bottom, var(--stock), var(--stock-deep));
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--gold-bright);color:var(--ink)}
+button,input,textarea,select{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+h1,h2,h3{overflow-wrap:break-word;min-width:0;line-height:1.12;letter-spacing:-.015em;text-wrap:balance}
+a{color:var(--accent)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+.hidden{display:none !important}
+
+/* ---------- frosted nav (apple-design material) ---------- */
+nav{
+  position:sticky;top:0;z-index:50;background:var(--frost);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  border-bottom:1px solid var(--line);
+}
+.nav-in{max-width:880px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;cursor:pointer;color:var(--ink);text-align:left;padding:4px}
+.brand .seal{width:42px;height:42px;flex:none}
+.brand b{font-size:18px;letter-spacing:0;display:block;line-height:1.1;white-space:nowrap}
+.brand small{color:var(--muted);font-size:13px}
+.nav-links{margin-left:auto;display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.nav-links button{
+  background:none;border:0;cursor:pointer;color:var(--ink-soft);font-family:var(--sans);
+  font-size:15px;font-weight:600;padding:9px 13px;border-radius:var(--r-pill);
+  transition:transform .35s var(--spring),background-color .2s var(--ease),color .2s var(--ease);
+}
+.nav-links button:hover{background:var(--cream);color:var(--ink)}
+.nav-links button:active{transform:scale(.93)}
+.nav-links button[aria-current="page"]{background:var(--ink);color:var(--stock)}
+.name-chip{border:1.5px solid var(--line-strong) !important;color:var(--ink) !important}
+
+/* ---------- buttons: press feedback on pointer-down ---------- */
+.btn{
+  display:inline-block;text-align:center;background:var(--ink);color:var(--stock);border:2px solid var(--ink);
+  border-radius:var(--r-pill);padding:14px 26px;font-family:var(--sans);font-weight:700;font-size:16px;
+  cursor:pointer;text-decoration:none;
+  transition:transform .4s var(--spring),background-color .2s var(--ease),color .2s var(--ease);
+}
+.btn:hover{background:var(--ink-soft)}
+.btn:active{transform:scale(.955)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--cream)}
+.btn.red{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.btn.block{display:block;width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---------- entry ---------- */
+.entry{min-height:100svh;display:grid;place-items:center;padding:36px 20px 56px}
+.entry-card{max-width:560px;width:100%;text-align:center}
+.entry .crest{width:min(300px,72vw);height:auto;margin:0 auto 8px;display:block;
+  animation:stamp-in .8s var(--spring) both}
+@keyframes stamp-in{from{opacity:0;transform:scale(1.14) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.entry h1{font-size:clamp(34px,7vw,52px);margin:10px 0 6px;font-weight:800}
+.entry h1 .flip{color:var(--accent);display:inline-block;min-width:4.6ch;text-align:left}
+.flip-word{display:inline-block;animation:flip-in .55s var(--spring) both}
+@keyframes flip-in{from{opacity:0;transform:translateY(.55em) rotateX(70deg)}to{opacity:1;transform:none}}
+.entry .lede{color:var(--ink-soft);font-size:18px;max-width:44ch;margin:0 auto 26px}
+.entry form{display:grid;gap:12px;text-align:left}
+.entry .or{text-align:center;color:var(--muted);font-family:var(--sans);font-size:14px;margin:2px 0}
+.marquee{overflow:hidden;margin:34px -20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;
+  -webkit-mask-image:linear-gradient(to right,transparent,var(--ink) 12%,var(--ink) 88%,transparent);
+          mask-image:linear-gradient(to right,transparent,var(--ink) 12%,var(--ink) 88%,transparent)}
+.marquee-track{display:flex;gap:44px;width:max-content;animation:marquee 36s linear infinite;white-space:nowrap;color:var(--muted);font-size:15px}
+.marquee-track span::before{content:"✦ ";color:var(--gold)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.marquee:hover .marquee-track,.marquee:focus-within .marquee-track{animation-play-state:paused}
+
+/* ---------- fields ---------- */
+label{font-family:var(--sans);font-size:14px;font-weight:700;display:block;margin:18px 0 7px}
+label .hint{font-weight:400;color:var(--muted)}
+.field{
+  width:100%;border:1.5px solid var(--line);background:var(--field);border-radius:var(--r-field);
+  padding:13px 15px;color:var(--ink);font-size:16px;
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease);
+}
+.field::placeholder{color:var(--muted)}
+.field:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--spot)}
+textarea.field{min-height:150px;resize:vertical;line-height:1.6}
+.field.err{border-color:var(--accent)}
+.err-msg{color:var(--accent);font-family:var(--sans);font-size:14px;margin-top:6px;min-height:1.2em}
+
+/* ---------- feed ---------- */
+.feed-head{padding:38px 0 6px}
+.feed-head h2{font-size:clamp(32px,6vw,46px);margin:0 0 4px;font-weight:800}
+.feed-head p{color:var(--muted);margin:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 6px}
+.toolbar .search{flex:1 1 220px;position:relative}
+.toolbar .search input{padding-left:40px}
+.toolbar .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.seg{display:flex;background:var(--cream);border:1.5px solid var(--line);border-radius:var(--r-pill);padding:3px}
+.seg button{
+  border:0;background:transparent;cursor:pointer;font-family:var(--sans);font-size:14px;font-weight:600;
+  color:var(--ink-soft);padding:8px 15px;border-radius:var(--r-pill);
+  transition:transform .35s var(--spring),background-color .2s var(--ease),color .2s var(--ease);
+}
+.seg button:active{transform:scale(.93)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--stock)}
+.count-line{color:var(--muted);font-family:var(--sans);font-size:14px;margin:14px 2px 0}
+
+.card{
+  position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-card);
+  padding:20px 22px;margin:16px 0;cursor:pointer;overflow:hidden;
+  box-shadow:0 2px 10px var(--shadow);
+  transition:transform .45s var(--spring),border-color .2s var(--ease),box-shadow .3s var(--ease);
+}
+.card::before{ /* spotlight hover, 21st.dev style rebuilt vanilla */
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s var(--ease);
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),var(--spot),transparent 65%);
+}
+.card:hover{transform:translateY(-3px);border-color:var(--line-strong);box-shadow:0 14px 30px var(--shadow)}
+.card:hover::before{opacity:1}
+.card:active{transform:scale(.99)}
+.card .no{font-family:var(--sans);font-size:13px;color:var(--gold);font-weight:700}
+.card h3{margin:3px 0 7px;font-size:23px;font-weight:800}
+.card .preview{color:var(--ink-soft);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-family:var(--sans);font-size:13.5px;color:var(--muted)}
+.meta .who{color:var(--ink);font-weight:700}
+.meta .mark{display:inline-flex;align-items:center;gap:5px}
+.meta svg{width:15px;height:15px}
+.starter-tag{border:1px solid var(--gold);color:var(--gold);border-radius:var(--r-pill);padding:0 9px;font-size:12px;font-weight:700}
+.empty{
+  text-align:center;padding:56px 24px;border:1.5px dashed var(--line-strong);border-radius:var(--r-card);
+  margin:22px 0;color:var(--muted);background:var(--card);
+}
+.empty h3{color:var(--ink);font-size:24px;margin:0 0 6px}
+.js .reveal{opacity:0;transform:translateY(18px)}
+.js .reveal.in{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .7s var(--spring)}
+
+/* ---------- detail ---------- */
+.back-btn{background:none;border:0;cursor:pointer;font-family:var(--sans);font-weight:700;font-size:15px;color:var(--ink-soft);
+  padding:10px 4px;transition:transform .35s var(--spring),color .2s var(--ease)}
+.back-btn:hover{color:var(--ink)}
+.back-btn:active{transform:scale(.94)}
+.lore-full{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-card);padding:28px;box-shadow:0 4px 18px var(--shadow)}
+.lore-full h2{font-size:clamp(28px,5.5vw,40px);margin:4px 0 8px;font-weight:800}
+.lore-body{font-size:18.5px;line-height:1.75;white-space:pre-wrap;margin:20px 0 4px}
+.lore-body::first-letter{font-size:2.6em;float:left;line-height:.85;padding:4px 10px 0 0;color:var(--accent);font-weight:800}
+.attach{margin:18px 0}
+.attach audio{width:100%}
+.attach img{max-width:100%;border-radius:var(--r-field);border:1.5px solid var(--line);display:block}
+.attach figcaption{font-family:var(--sans);font-size:13px;color:var(--muted);margin-top:6px}
+.comments{margin:34px 0 60px}
+.comments h3{font-size:26px;margin:0 0 2px}
+.comments .sub{color:var(--muted);margin:0 0 8px}
+.comment{border-left:3px solid var(--gold);padding:6px 0 6px 16px;margin:18px 0}
+.comment .who{font-family:var(--sans);font-weight:700;font-size:15px}
+.comment .when{font-family:var(--sans);font-size:13px;color:var(--muted);margin-left:8px}
+.comment p{margin:3px 0 0;color:var(--ink-soft);white-space:pre-wrap}
+.comment-form{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-card);padding:20px;margin-top:24px}
+.comment-form label{margin-top:0}
+
+/* ---------- post form ---------- */
+.sheet{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-card);padding:26px 28px 30px;
+  box-shadow:0 4px 18px var(--shadow);margin:22px 0 60px}
+.sheet h2{font-size:clamp(28px,5.5vw,38px);margin:0;font-weight:800}
+.sheet .sub{color:var(--muted);margin:4px 0 6px}
+.row2{display:grid;grid-template-columns:1fr;gap:0 18px}
+@media(min-width:640px){.row2{grid-template-columns:1fr 1fr}}
+.check{display:flex;gap:10px;align-items:center;font-family:var(--sans);font-size:15px;margin-top:12px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--gold)}
+.drop{
+  border:1.5px dashed var(--line-strong);border-radius:var(--r-field);padding:20px;text-align:center;
+  color:var(--muted);font-family:var(--sans);font-size:15px;cursor:pointer;background:var(--field);
+  transition:border-color .2s var(--ease),background-color .2s var(--ease),transform .35s var(--spring);
+}
+.drop:hover,.drop.over{border-color:var(--gold);background:var(--cream)}
+.drop:active{transform:scale(.99)}
+.file-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.file-list li{display:flex;align-items:center;gap:10px;background:var(--cream);border:1px solid var(--line);
+  border-radius:var(--r-field);padding:10px 14px;font-family:var(--sans);font-size:14px}
+.file-list .grow{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-list button{border:0;background:none;cursor:pointer;color:var(--accent);font-weight:700;font-family:var(--sans);padding:6px}
+.toggle-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.toggle-row .seg{flex:none}
+
+/* ---------- about / footer ---------- */
+.about{padding:44px 0 20px}
+.about .crest{width:190px;height:auto;display:block;margin:0 auto 18px}
+.about h2{font-size:clamp(30px,6vw,44px);text-align:center;margin:0 0 18px;font-weight:800}
+.about p{font-size:18.5px;line-height:1.8;color:var(--ink-soft);max-width:62ch;margin:0 auto 18px}
+.about p b{color:var(--ink)}
+.about .sign{text-align:center;font-size:20px;color:var(--ink);margin-top:30px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 20px 40px;text-align:center;color:var(--muted);font-size:15px}
+footer .tamil{font-size:18px;color:var(--ink-soft)}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:80;
+  background:var(--ink);color:var(--stock);font-family:var(--sans);font-weight:600;font-size:15px;
+  padding:14px 24px;border-radius:var(--r-pill);box-shadow:0 16px 36px var(--shadow-deep);
+  transition:transform .55s var(--spring);max-width:min(92vw,480px);text-align:center;
+}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:560px){
+  .brand small{display:none}
+  .nav-links button{padding:8px 10px;font-size:14px}
+  .lore-full,.sheet{padding:20px}
+  body{font-size:16px}
+}
+</style>
+</head>
+<body>
+<!-- ======= ENTRY ======= -->
+<section id="view-entry" class="entry" aria-label="Enter Lore Manager">
+  <div class="entry-card">
+    <svg class="crest" viewBox="0 0 400 400" role="img" aria-label="Lore Manager crest: open book with an atom, Srirangam, பள்ளிகளின் கதை">
+      <circle cx="200" cy="188" r="158" fill="none" stroke="#191510" stroke-width="7"/>
+      <circle cx="200" cy="188" r="118" fill="none" stroke="#191510" stroke-width="4"/>
+      <defs><path id="crest-top" d="M62 188 a138 138 0 0 1 276 0"/></defs>
+      <text font-size="37" font-weight="800" letter-spacing="5" fill="#191510" font-family="Georgia,serif"><textPath href="#crest-top" startOffset="50%" text-anchor="middle">LORE MANAGER</textPath></text>
+      <text x="200" y="118" text-anchor="middle" font-size="30" fill="#191510">लोर</text>
+      <path d="M200 150 C178 134 146 132 122 142 V248 C146 238 178 240 200 256 C222 240 254 238 278 248 V142 C254 132 222 134 200 150Z" fill="#f3ecdc" stroke="#191510" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M200 150 V256" stroke="#191510" stroke-width="4"/>
+      <text x="158" y="208" text-anchor="middle" font-size="34" font-weight="900" fill="#191510" font-family="Arial,sans-serif">L</text>
+      <text x="248" y="208" text-anchor="middle" font-size="34" font-weight="900" fill="#191510" font-family="Arial,sans-serif">RE</text>
+      <g fill="none" stroke="#191510" stroke-width="4">
+        <ellipse cx="200" cy="196" rx="26" ry="11"/>
+        <ellipse cx="200" cy="196" rx="26" ry="11" transform="rotate(60 200 196)"/>
+        <ellipse cx="200" cy="196" rx="26" ry="11" transform="rotate(120 200 196)"/>
+      </g>
+      <circle cx="200" cy="196" r="5" fill="#191510"/>
+      <text x="200" y="302" text-anchor="middle" font-size="24" font-weight="800" letter-spacing="4" fill="#191510" font-family="Arial,sans-serif">SRIRANGAM</text>
+      <path d="M52 330 Q200 372 348 330 L348 362 Q200 404 52 362Z" fill="#f3ecdc" stroke="#191510" stroke-width="5"/>
+      <text x="200" y="360" text-anchor="middle" font-size="25" font-weight="700" fill="#191510">பள்ளிகளின் கதை</text>
+    </svg>
+    <h1>We all leave school one day. The <span class="flip" aria-live="polite"><span class="flip-word" id="flip-word">stories</span></span> shouldn’t.</h1>
+    <p class="lede">Every school runs on two timetables: the one on the wall, and the one nobody wrote down. This register keeps the second one. No account, no password. Your name, or none.</p>
+    <form id="entry-form">
+      <div>
+        <label for="entry-name">Your name <span class="hint">(how your lores will be signed)</span></label>
+        <input class="field" id="entry-name" type="text" maxlength="40" autocomplete="name" placeholder="e.g. Parikshith">
+      </div>
+      <button class="btn block" type="submit">Enter the archive</button>
+      <p class="or">or</p>
+      <button class="btn ghost block" type="button" id="entry-anon">Enter anonymously</button>
+    </form>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee-track"></div></div>
+  </div>
+</section>
+
+<!-- ======= APP SHELL ======= -->
+<div id="app" class="hidden">
+  <nav aria-label="Main">
+    <div class="nav-in">
+      <button class="brand" id="brand-btn" aria-label="Lore Manager, go to the register">
+        <svg class="seal" viewBox="0 0 400 400" aria-hidden="true">
+          <rect width="400" height="400" rx="88" fill="#191510"/>
+          <path d="M200 118 C168 94 120 90 84 106 V292 C120 276 168 280 200 304 C232 280 280 276 316 292 V106 C280 90 232 94 200 118Z" fill="none" stroke="#efe3c8" stroke-width="13" stroke-linejoin="round"/>
+          <path d="M200 118 V304" stroke="#efe3c8" stroke-width="8"/>
+          <g fill="none" stroke="#d4a437" stroke-width="7">
+            <ellipse cx="200" cy="202" rx="52" ry="21"/>
+            <ellipse cx="200" cy="202" rx="52" ry="21" transform="rotate(60 200 202)"/>
+            <ellipse cx="200" cy="202" rx="52" ry="21" transform="rotate(120 200 202)"/>
+          </g>
+          <circle cx="200" cy="202" r="10" fill="#d4a437"/>
+        </svg>
+        <span><b>LORE MANAGER</b><small>பள்ளிகளின் கதை</small></span>
+      </button>
+      <div class="nav-links">
+        <button data-nav="feed">The Register</button>
+        <button data-nav="post">Post a lore</button>
+        <button data-nav="about">About</button>
+        <button class="name-chip" id="name-chip" title="Change your name"></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- FEED -->
+    <section id="view-feed" aria-label="The register of lores">
+      <div class="feed-head">
+        <h2>The Register</h2>
+        <p>Every lore preserved so far, signed or unsigned. Open one, and add what you remember.</p>
+      </div>
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <input class="field" id="search" type="search" placeholder="Search a subject, a name, a word from the story" aria-label="Search lores">
+        </div>
+        <div class="seg" role="group" aria-label="Sort lores">
+          <button id="sort-new" aria-pressed="true">Newest</button>
+          <button id="sort-commented" aria-pressed="false">Most commented</button>
+        </div>
+      </div>
+      <p class="count-line" id="count-line" aria-live="polite"></p>
+      <div id="feed-list"></div>
+      <div id="feed-empty" class="empty hidden">
+        <h3>Nothing in the register matches that.</h3>
+        <p>Either it never happened, or nobody has written it down yet. The second one is fixable.</p>
+        <button class="btn" data-nav="post">Post the first version</button>
+      </div>
+    </section>
+
+    <!-- DETAIL -->
+    <section id="view-detail" class="hidden" aria-label="Lore detail">
+      <button class="back-btn" id="back-btn">← Back to the register</button>
+      <div id="detail-body"></div>
+      <div class="comments">
+        <h3>Upgrades from witnesses</h3>
+        <p class="sub">Corrections, additions, and the parts only you saw. The lore gets truer every time someone who was there speaks.</p>
+        <div id="comment-list"></div>
+        <form class="comment-form" id="comment-form">
+          <label for="comment-text">Add what you remember</label>
+          <textarea class="field" id="comment-text" maxlength="2000" placeholder="I was there. What actually happened was…" required></textarea>
+          <div class="toggle-row">
+            <div class="seg" role="group" aria-label="Comment as">
+              <button type="button" id="comment-as-name" aria-pressed="true"></button>
+              <button type="button" id="comment-as-anon" aria-pressed="false">Anonymous</button>
+            </div>
+          </div>
+          <p class="err-msg" id="comment-err" role="alert"></p>
+          <button class="btn" type="submit">Add to the lore</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- POST -->
+    <section id="view-post" class="hidden" aria-label="Post a lore">
+      <form class="sheet" id="post-form" novalidate>
+        <h2>Post a lore</h2>
+        <p class="sub">For the ones who come after us, and for us when we are forty and arguing about how it really went.</p>
+
+        <label for="post-subject">Subject</label>
+        <input class="field" id="post-subject" type="text" maxlength="90" placeholder="Give it a title they will still say in the corridor">
+        <p class="err-msg" id="err-subject" role="alert"></p>
+
+        <label for="post-story">The story <span class="hint">(tell it properly: who, where, what really happened)</span></label>
+        <textarea class="field" id="post-story" maxlength="8000" placeholder="It started in third period…"></textarea>
+        <p class="err-msg" id="err-story" role="alert"></p>
+
+        <div class="row2">
+          <div>
+            <label for="post-date">When did it happen? <span class="hint">(if known)</span></label>
+            <input class="field" id="post-date" type="date">
+            <label class="check"><input type="checkbox" id="post-date-unknown"> Date unknown, it lives outside the calendar</label>
+          </div>
+          <div>
+            <label>Posting as</label>
+            <div class="toggle-row">
+              <div class="seg" role="group" aria-label="Post as">
+                <button type="button" id="post-as-name" aria-pressed="true"></button>
+                <button type="button" id="post-as-anon" aria-pressed="false">Anonymous</button>
+              </div>
+            </div>
+            <p class="sub" style="margin-top:10px">Anonymous lores stay anonymous. The register does not keep secrets about who kept secrets.</p>
+          </div>
+        </div>
+
+        <label>Files <span class="hint">(audio of the story being told, photos, evidence. Up to 2 MB each)</span></label>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add audio or photo files">
+          Tap to add audio or photos, or drop them here
+        </div>
+        <input type="file" id="file-input" accept="audio/*,image/*" multiple class="hidden" aria-hidden="true" tabindex="-1">
+        <ul class="file-list" id="file-list"></ul>
+        <p class="err-msg" id="err-files" role="alert"></p>
+
+        <button class="btn red block" type="submit" id="post-submit" style="margin-top:22px">Preserve this lore</button>
+      </form>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="view-about" class="hidden about" aria-label="About Lore Manager">
+      <svg class="crest" viewBox="0 0 400 400" role="img" aria-label="Lore Manager crest">
+        <circle cx="200" cy="188" r="158" fill="none" stroke="#191510" stroke-width="7"/>
+        <circle cx="200" cy="188" r="118" fill="none" stroke="#191510" stroke-width="4"/>
+        <defs><path id="crest-top-2" d="M62 188 a138 138 0 0 1 276 0"/></defs>
+        <text font-size="37" font-weight="800" letter-spacing="5" fill="#191510" font-family="Georgia,serif"><textPath href="#crest-top-2" startOffset="50%" text-anchor="middle">LORE MANAGER</textPath></text>
+        <text x="200" y="118" text-anchor="middle" font-size="30" fill="#191510">लोर</text>
+        <path d="M200 150 C178 134 146 132 122 142 V248 C146 238 178 240 200 256 C222 240 254 238 278 248 V142 C254 132 222 134 200 150Z" fill="#f3ecdc" stroke="#191510" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M200 150 V256" stroke="#191510" stroke-width="4"/>
+        <text x="158" y="208" text-anchor="middle" font-size="34" font-weight="900" fill="#191510" font-family="Arial,sans-serif">L</text>
+        <text x="248" y="208" text-anchor="middle" font-size="34" font-weight="900" fill="#191510" font-family="Arial,sans-serif">RE</text>
+        <g fill="none" stroke="#191510" stroke-width="4">
+          <ellipse cx="200" cy="196" rx="26" ry="11"/>
+          <ellipse cx="200" cy="196" rx="26" ry="11" transform="rotate(60 200 196)"/>
+          <ellipse cx="200" cy="196" rx="26" ry="11" transform="rotate(120 200 196)"/>
+        </g>
+        <circle cx="200" cy="196" r="5" fill="#191510"/>
+        <text x="200" y="302" text-anchor="middle" font-size="24" font-weight="800" letter-spacing="4" fill="#191510" font-family="Arial,sans-serif">SRIRANGAM</text>
+        <path d="M52 330 Q200 372 348 330 L348 362 Q200 404 52 362Z" fill="#f3ecdc" stroke="#191510" stroke-width="5"/>
+        <text x="200" y="360" text-anchor="middle" font-size="25" font-weight="700" fill="#191510">பள்ளிகளின் கதை</text>
+      </svg>
+      <h2>Why this register exists</h2>
+      <p>We all will go out of school one day. And school is the one place where we have the most lores and stories: the bell that rang itself, the treaty over the last samosa, the bench that held twelve of us and every plan we ever made.</p>
+      <p>Those stories live in people's heads, and heads move to other cities. So this is where they get written down while the witnesses are still around to argue about the details. <b>Anyone can enter, with a name or without one. Anyone can post a lore. Anyone who was there can upgrade it.</b></p>
+      <p>Years from now, when someone asks "remember that day?", the answer should not depend on who still has whose number. It should be here, in the register, with the date it happened and the voices of the people it happened to.</p>
+      <p class="sign">பள்ளிகளின் கதை. The story of the schools, kept by the students.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p class="tamil">பள்ளிகளின் கதை</p>
+    <p>Lore Manager, Srirangam. Written by whoever was there.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+document.documentElement.classList.add('js');
+/* ============================================================
+   DATA LAYER — the only part that talks to storage.
+   v1: localStorage on this device. To go shared later, replace
+   the bodies of these methods with Supabase/Firebase calls;
+   nothing else in the file needs to change.
+   ============================================================ */
+const LoreStore = (() => {
+  const KEYS = { name:'loreManager.v1.name', lores:'loreManager.v1.lores', seedComments:'loreManager.v1.seedComments' };
+  const read = (k, fallback) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch(e){ return fallback; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } };
+
+  const SEED_LORES = [
+    { id:'seed-bell', starter:true, author:'Anonymous', happened:'2024-11-14', postedAt:'2025-01-06T09:12:00',
+      subject:'The day the bell rang itself',
+      story:'Third period. Maths test on the board, the corridor completely empty, nobody anywhere near the bell rope. And it rang. Once. The whole class looked up. Twice. Sir stopped writing. Thrice, and every door on the floor opened at the same time.\n\nThe watchman came walking slowly, looked at the bell, looked at us, folded his hands and said the school itself wanted a break. The test was postponed to the next day. Nobody has ever explained it, and the watchman retired without telling.',
+      attachments:[],
+      comments:[
+        {author:'Anonymous', text:'I was there. It rang four times. The fourth one was softer, like it was leaving.', postedAt:'2025-01-06T11:02:00'},
+        {author:'Anonymous', text:'Correction: it was the day before the maths test, not during. That is why the postponement mattered.', postedAt:'2025-01-07T08:44:00'}
+      ]},
+    { id:'seed-samosa', starter:true, author:'Anonymous', happened:null, postedAt:'2025-01-09T13:30:00',
+      subject:'The canteen samosa treaty',
+      story:'Two sections, one last samosa in the tray, and a queue that had already decided there would be a fight. Instead, the two claimants sat down at the canteen steps and negotiated like it was a border dispute.\n\nThe treaty: the samosa was split, the chutney went to the loser of rock-paper-scissors, and both sections agreed that whoever reached the canteen first on Fridays would buy for the other section\'s captain. It held for a full term. Longer than most friendships in that queue.',
+      attachments:[],
+      comments:[
+        {author:'Anonymous', text:'The treaty broke in the last week of term over a vada. A vada. History will judge us.', postedAt:'2025-01-10T07:15:00'}
+      ]},
+    { id:'seed-bench', starter:true, author:'Anonymous', happened:'2026-06-02', postedAt:'2026-06-03T18:20:00',
+      subject:'Last bench, first bench',
+      story:'Our gang of twelve had owned the last two benches since Class 9. Then the class teacher, in one assembly announcement, separated every single one of us across the room like a card shuffle.\n\nWithin one week we had a signalling system, a shared notebook that travelled bench to bench, and lunch under the banyan tree exactly as before. By the second week she gave up and moved us back, saying some arrangements are load-bearing. She was right. That bench held twelve of us and every plan we ever made.',
+      attachments:[],
+      comments:[
+        {author:'Anonymous', text:'The travelling notebook still exists. It is with me. It has drawings that should never reach a teacher.', postedAt:'2026-06-03T19:01:00'},
+        {author:'Anonymous', text:'Load-bearing is exactly the word. The bench, the gang, all of it.', postedAt:'2026-06-04T08:12:00'}
+      ]},
+    { id:'seed-fan', starter:true, author:'Anonymous', happened:'2023-08-21', postedAt:'2025-02-02T10:05:00',
+      subject:'The fan that only obeyed one person',
+      story:'The ceiling fan in the old physics lab had two speeds: off, and aircraft. Every teacher who touched the regulator got the aircraft. Except one lab assistant, who would walk in, turn it once, and get a gentle breeze like the fan was greeting him.\n\nStudents tried copying his exact motion for two years. Slow turn, pause, tap the switch twice. Nothing. When he retired, the fan was replaced within a month. Some machines have loyalty, and his took it with him.',
+      attachments:[], comments:[] },
+    { id:'seed-rain', starter:true, author:'Anonymous', happened:'2025-10-17', postedAt:'2025-10-18T07:40:00',
+      subject:'The rain that cancelled only our exam',
+      story:'It rained over exactly one building that morning. Ours. The school across the road had clear sky and wrote their paper on time; we watched water pour off our roof while the principal stood in the corridor doing the maths of a flooded ground floor.\n\nExam postponed, everyone sent home by ten. We walked out through ankle-deep water feeling like the sky had personally intervened. To this day nobody from our section complains about rain in October.',
+      attachments:[],
+      comments:[
+        {author:'Anonymous', text:'I had studied the whole night. The rain saved everyone except my sleep schedule.', postedAt:'2025-10-18T09:26:00'}
+      ]},
+    { id:'seed-chalk', starter:true, author:'Anonymous', happened:null, postedAt:'2025-03-11T15:48:00',
+      subject:'The chalk that wrote back',
+      story:'Every morning for one full week, whoever opened our classroom found one line already written on the board, in perfect chalk handwriting, that no teacher admitted to writing. Monday: "Revise chapter 4." Tuesday: "The test is not what you fear." Wednesday: "Check the last page of your notebook."\n\nOn Friday the line was: "Good luck. You already know it." The test that day was chapter 4, and the last page of half our notebooks had the exact diagram. We never found the writer. The handwriting matched nobody, which is the part nobody says out loud.',
+      attachments:[], comments:[] }
+  ];
+
+  return {
+    getName(){ return read(KEYS.name, ''); },
+    setName(name){ write(KEYS.name, name); },
+    listLores(){
+      const mine = read(KEYS.lores, []);
+      const seedExtra = read(KEYS.seedComments, {});
+      const seeds = SEED_LORES.map(l => ({ ...l, comments:[...l.comments, ...(seedExtra[l.id] || [])] }));
+      return [...mine, ...seeds];
+    },
+    addLore(lore){
+      const mine = read(KEYS.lores, []);
+      mine.unshift(lore);
+      return write(KEYS.lores, mine);
+    },
+    addComment(loreId, comment){
+      if (loreId.startsWith('seed-')) {
+        const extra = read(KEYS.seedComments, {});
+        extra[loreId] = [...(extra[loreId] || []), comment];
+        return write(KEYS.seedComments, extra);
+      }
+      const mine = read(KEYS.lores, []);
+      const lore = mine.find(l => l.id === loreId);
+      if (!lore) return false;
+      lore.comments = [...(lore.comments || []), comment];
+      return write(KEYS.lores, mine);
+    }
+  };
+})();
+
+/* ================= UI ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state = { name:'', sort:'new', query:'', openId:null, postAsAnon:false, commentAsAnon:false, files:[] };
+
+const fmtDate = iso => {
+  if (!iso) return null;
+  const d = new Date(iso.length === 10 ? iso + 'T00:00:00' : iso);
+  return isNaN(d) ? null : d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+};
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+}
+const iconAudio = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+const iconPhoto = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-5 3 3 3-3 3 3"/></svg>';
+const iconComment = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>';
+
+function metaHTML(lore){
+  const happened = fmtDate(lore.happened);
+  const audio = (lore.attachments || []).filter(a => a.kind === 'audio').length;
+  const photo = (lore.attachments || []).filter(a => a.kind === 'image').length;
+  const bits = [
+    '<span class="who">' + esc(lore.author || 'Anonymous') + '</span>',
+    happened ? '<span>happened ' + happened + '</span>' : '<span>date unknown</span>',
+    audio ? '<span class="mark">' + iconAudio + audio + ' audio</span>' : '',
+    photo ? '<span class="mark">' + iconPhoto + photo + (photo === 1 ? ' photo' : ' photos') + '</span>' : '',
+    '<span class="mark">' + iconComment + (lore.comments || []).length + ((lore.comments || []).length === 1 ? ' upgrade' : ' upgrades') + '</span>',
+    lore.starter ? '<span class="starter-tag">starter lore</span>' : ''
+  ];
+  return '<div class="meta">' + bits.filter(Boolean).join('') + '</div>';
+}
+
+/* ---------- views ---------- */
+function show(view){
+  ['feed','detail','post','about'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
+  document.querySelectorAll('[data-nav]').forEach(b => {
+    if (b.closest('nav')) b.setAttribute('aria-current', b.dataset.nav === view ? 'page' : 'false');
+  });
+  window.scrollTo({ top:0, behavior:'smooth' });
+  if (view === 'feed') renderFeed();
+}
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-nav]');
+  if (nav) show(nav.dataset.nav);
+});
+$('#brand-btn').addEventListener('click', () => show('feed'));
+$('#back-btn').addEventListener('click', () => show('feed'));
+
+/* ---------- entry ---------- */
+function enter(name){
+  state.name = name;
+  LoreStore.setName(name);
+  $('#view-entry').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  syncIdentity();
+  show('feed');
+  toast(name ? 'Welcome to the register, ' + name + '.' : 'Entered anonymously. The register keeps your secret.');
+}
+function syncIdentity(){
+  $('#name-chip').textContent = state.name || 'Anonymous';
+  $('#post-as-name').textContent = state.name || 'No name set';
+  $('#comment-as-name').textContent = state.name || 'No name set';
+  if (!state.name){ setPostAs(true); setCommentAs(true); }
+}
+$('#entry-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#entry-name').value.trim();
+  if (!name){ $('#entry-name').focus(); toast('Write a name, or enter anonymously below.'); return; }
+  enter(name);
+});
+$('#entry-anon').addEventListener('click', () => enter(''));
+$('#name-chip').addEventListener('click', () => {
+  $('#app').classList.add('hidden');
+  $('#view-entry').classList.remove('hidden');
+  $('#entry-name').value = state.name;
+  $('#entry-name').focus();
+  window.scrollTo(0, 0);
+});
+
+/* flip words + marquee subjects */
+(function(){
+  const words = ['stories','lores','legends','secrets'];
+  let i = 0;
+  setInterval(() => {
+    i = (i + 1) % words.length;
+    const el = $('#flip-word');
+    el.textContent = words[i];
+    el.classList.remove('flip-word'); void el.offsetWidth; el.classList.add('flip-word');
+  }, 2600);
+  const subjects = LoreStore.listLores().map(l => l.subject);
+  const track = $('#marquee-track');
+  track.innerHTML = [...subjects, ...subjects].map(s => '<span>' + esc(s) + '</span>').join('');
+})();
+
+/* ---------- feed ---------- */
+function visibleLores(){
+  let lores = LoreStore.listLores();
+  const q = state.query.trim().toLowerCase();
+  if (q) lores = lores.filter(l =>
+    (l.subject + ' ' + l.story + ' ' + (l.author || '')).toLowerCase().includes(q));
+  lores.sort((a, b) => state.sort === 'commented'
+    ? (b.comments || []).length - (a.comments || []).length || new Date(b.postedAt) - new Date(a.postedAt)
+    : new Date(b.postedAt) - new Date(a.postedAt));
+  return lores;
+}
+function renderFeed(){
+  const lores = visibleLores();
+  const total = LoreStore.listLores().length;
+  $('#count-line').textContent = state.query
+    ? lores.length + ' of ' + total + ' lores match your search'
+    : total + ' lores preserved in the register';
+  $('#feed-empty').classList.toggle('hidden', lores.length > 0);
+  $('#feed-list').innerHTML = lores.map((l, idx) =>
+    '<article class="card reveal" tabindex="0" role="button" data-open="' + esc(l.id) + '" aria-label="Open lore: ' + esc(l.subject) + '">' +
+      '<span class="no">Lore № ' + (total - idx) + '</span>' +
+      '<h3>' + esc(l.subject) + '</h3>' +
+      '<p class="preview">' + esc(l.story) + '</p>' +
+      metaHTML(l) +
+    '</article>').join('');
+  observeReveals();
+}
+$('#search').addEventListener('input', e => { state.query = e.target.value; renderFeed(); });
+function setSort(sort){
+  state.sort = sort;
+  $('#sort-new').setAttribute('aria-pressed', sort === 'new');
+  $('#sort-commented').setAttribute('aria-pressed', sort === 'commented');
+  renderFeed();
+}
+$('#sort-new').addEventListener('click', () => setSort('new'));
+$('#sort-commented').addEventListener('click', () => setSort('commented'));
+
+/* spotlight hover + card open */
+document.addEventListener('pointermove', e => {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
+document.addEventListener('click', e => {
+  const card = e.target.closest('[data-open]');
+  if (card) openLore(card.dataset.open);
+});
+document.addEventListener('keydown', e => {
+  const card = e.target.closest && e.target.closest('[data-open]');
+  if (card && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openLore(card.dataset.open); }
+});
+
+/* scroll reveal: content is visible by default in markup;
+   JS adds the hidden start state only when it can also reveal it */
+let revealObserver = null;
+function observeReveals(){
+  const els = document.querySelectorAll('.reveal:not(.in)');
+  if (!('IntersectionObserver' in window)){ els.forEach(el => el.classList.add('in')); return; }
+  if (!revealObserver){
+    revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); revealObserver.unobserve(en.target); } });
+    }, { threshold:.08 });
+  }
+  els.forEach(el => revealObserver.observe(el));
+}
+
+/* ---------- detail + comments ---------- */
+function openLore(id){
+  const lore = LoreStore.listLores().find(l => l.id === id);
+  if (!lore) return;
+  state.openId = id;
+  const attachments = (lore.attachments || []).map(a => a.kind === 'audio'
+    ? '<figure class="attach"><audio controls preload="metadata" src="' + a.dataUrl + '"></audio><figcaption>' + esc(a.name) + '</figcaption></figure>'
+    : '<figure class="attach"><img src="' + a.dataUrl + '" alt="' + esc(a.name) + '"><figcaption>' + esc(a.name) + '</figcaption></figure>'
+  ).join('');
+  $('#detail-body').innerHTML =
+    '<article class="lore-full">' +
+      '<span class="no" style="font-family:var(--sans);font-size:13px;color:var(--gold);font-weight:700">From the register</span>' +
+      '<h2>' + esc(lore.subject) + '</h2>' + metaHTML(lore) +
+      '<p class="lore-body">' + esc(lore.story) + '</p>' + attachments +
+    '</article>';
+  renderComments(lore);
+  show('detail');
+}
+function renderComments(lore){
+  const list = $('#comment-list');
+  if (!(lore.comments || []).length){
+    list.innerHTML = '<p class="sub">No witness has spoken yet. If you were there, the first upgrade is yours.</p>';
+    return;
+  }
+  list.innerHTML = lore.comments.map(c =>
+    '<div class="comment"><span class="who">' + esc(c.author || 'Anonymous') + '</span>' +
+    '<span class="when">' + (fmtDate(c.postedAt) || '') + '</span>' +
+    '<p>' + esc(c.text) + '</p></div>').join('');
+}
+function setCommentAs(anon){
+  state.commentAsAnon = anon;
+  $('#comment-as-name').setAttribute('aria-pressed', !anon);
+  $('#comment-as-anon').setAttribute('aria-pressed', anon);
+}
+$('#comment-as-name').addEventListener('click', () => state.name ? setCommentAs(false) : toast('You entered anonymously. Set a name from the top bar first.'));
+$('#comment-as-anon').addEventListener('click', () => setCommentAs(true));
+$('#comment-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('#comment-text').value.trim();
+  if (!text){ $('#comment-err').textContent = 'Write what you remember first.'; return; }
+  $('#comment-err').textContent = '';
+  const ok = LoreStore.addComment(state.openId, {
+    author: state.commentAsAnon ? 'Anonymous' : state.name,
+    text, postedAt: new Date().toISOString()
+  });
+  if (!ok){ toast('Could not save. This device storage may be full.'); return; }
+  $('#comment-text').value = '';
+  openLore(state.openId);
+  toast('Added to the lore. The register is truer now.');
+});
+
+/* ---------- post a lore ---------- */
+function setPostAs(anon){
+  state.postAsAnon = anon;
+  $('#post-as-name').setAttribute('aria-pressed', !anon);
+  $('#post-as-anon').setAttribute('aria-pressed', anon);
+}
+$('#post-as-name').addEventListener('click', () => state.name ? setPostAs(false) : toast('You entered anonymously. Set a name from the top bar first.'));
+$('#post-as-anon').addEventListener('click', () => setPostAs(true));
+$('#post-date-unknown').addEventListener('change', e => {
+  $('#post-date').disabled = e.target.checked;
+  if (e.target.checked) $('#post-date').value = '';
+});
+
+/* attachments: audio + photos as data URLs, 2 MB guard each */
+const MAX_FILE = 2 * 1024 * 1024;
+function renderFiles(){
+  $('#file-list').innerHTML = state.files.map((f, i) =>
+    '<li><span>' + (f.kind === 'audio' ? 'Audio' : 'Photo') + '</span>' +
+    '<span class="grow">' + esc(f.name) + '</span>' +
+    '<span>' + Math.max(1, Math.round(f.size / 1024)) + ' KB</span>' +
+    '<button type="button" data-remove-file="' + i + '" aria-label="Remove ' + esc(f.name) + '">Remove</button></li>').join('');
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-remove-file]');
+  if (btn){ state.files.splice(Number(btn.dataset.removeFile), 1); renderFiles(); }
+});
+function addFiles(fileList){
+  const errs = [];
+  [...fileList].forEach(file => {
+    const kind = file.type.startsWith('audio/') ? 'audio' : file.type.startsWith('image/') ? 'image' : null;
+    if (!kind){ errs.push(file.name + ' is not audio or a photo.'); return; }
+    if (file.size > MAX_FILE){ errs.push(file.name + ' is over 2 MB. Trim it and try again.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => { state.files.push({ kind, name:file.name, size:file.size, dataUrl:reader.result }); renderFiles(); };
+    reader.onerror = () => { $('#err-files').textContent = 'Could not read ' + file.name + '.'; };
+    reader.readAsDataURL(file);
+  });
+  $('#err-files').textContent = errs.join(' ');
+}
+const drop = $('#drop'), fileInput = $('#file-input');
+drop.addEventListener('click', () => fileInput.click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInput.click(); } });
+fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
+['dragover','dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+$('#post-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const subject = $('#post-subject').value.trim();
+  const story = $('#post-story').value.trim();
+  let valid = true;
+  $('#err-subject').textContent = subject ? '' : 'Every lore needs a subject. What do people call this one?';
+  $('#post-subject').classList.toggle('err', !subject);
+  $('#err-story').textContent = story.length >= 20 ? '' : 'Tell it properly. At least a few lines, so the ones who come after can see it.';
+  $('#post-story').classList.toggle('err', story.length < 20);
+  if (!subject || story.length < 20) valid = false;
+  if (!valid){ document.querySelector('.field.err').focus(); return; }
+
+  const lore = {
+    id: 'lore-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    starter:false,
+    author: state.postAsAnon ? 'Anonymous' : state.name,
+    subject, story,
+    happened: $('#post-date-unknown').checked ? null : ($('#post-date').value || null),
+    postedAt: new Date().toISOString(),
+    attachments: state.files,
+    comments: []
+  };
+  if (!LoreStore.addLore(lore)){
+    toast('Could not save. Attachments may have filled this device storage. Try smaller files.');
+    return;
+  }
+  e.target.reset();
+  state.files = []; renderFiles();
+  $('#post-date').disabled = false;
+  toast('Preserved. Lore № ' + LoreStore.listLores().length + ' is in the register.');
+  openLore(lore.id);
+});
+
+/* ---------- boot: returning visitor keeps their name ---------- */
+(function boot(){
+  const saved = LoreStore.getName();
+  if (saved) $('#entry-name').value = saved;
+  renderFiles();
+})();
+</script>
+</body>
+</html>
