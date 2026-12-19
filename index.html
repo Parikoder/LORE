@@ -729,6 +729,45 @@ const LoreStore = (() => {
     return SB.url + '/storage/v1/object/public/' + SB.bucket + '/' + path;
   }
 
+  function dataUrlToFile(att){
+    if (!att.dataUrl) return null;
+    const [head, body] = att.dataUrl.split(',');
+    const mime = (head.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
+    const binary = atob(body || '');
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new File([bytes], att.name || 'lore-file', { type:mime });
+  }
+  async function publishLore(lore){
+    const attachments = [];
+    for (const att of lore.attachments || []){
+      if (att.url) { attachments.push({ kind:att.kind, name:att.name, size:att.size, url:att.url }); continue; }
+      const file = att.file || dataUrlToFile(att);
+      if (!file) throw new Error('attachment file is only on the original device');
+      const url = await uploadFile(lore.id, { ...att, file });
+      attachments.push({ kind:att.kind, name:att.name, size:att.size, url });
+    }
+    const doc = { author:lore.author, subject:lore.subject, story:lore.story,
+      happened:lore.happened, postedAt:lore.postedAt, attachments };
+    await fsCreate('/lores?documentId=' + encodeURIComponent(lore.id), doc);
+    remoteLores = remoteLores.filter(l => l.id !== lore.id);
+    remoteLores.unshift({ id:lore.id, comments:lore.comments || [], ...doc });
+    remoteOk = true;
+    return doc;
+  }
+  async function syncLocalLores(){
+    const mine = read(KEYS.lores, []);
+    if (!mine.length) return;
+    const remoteIds = new Set(remoteLores.map(l => l.id));
+    const remaining = [];
+    for (const lore of mine) {
+      if (remoteIds.has(lore.id)) continue;
+      try { await publishLore(lore); }
+      catch(e){ remaining.push(lore); }
+    }
+    write(KEYS.lores, remaining);
+  }
+
   return {
     getName(){ return read(KEYS.name, ''); },
     setName(name){ write(KEYS.name, name); },
@@ -747,6 +786,7 @@ const LoreStore = (() => {
         }));
         remoteLores = docs;
         remoteOk = true;
+        await syncLocalLores();
       } catch(e){ remoteOk = false; }
       return remoteOk;
     },
@@ -760,17 +800,7 @@ const LoreStore = (() => {
     },
     async addLore(lore){
       try {
-        const attachments = [];
-        for (const att of lore.attachments || []){
-          if (!att.file) throw new Error('attachment missing file');
-          const url = await uploadFile(lore.id, att);
-          attachments.push({ kind:att.kind, name:att.name, size:att.size, url });
-        }
-        const doc = { author:lore.author, subject:lore.subject, story:lore.story,
-          happened:lore.happened, postedAt:lore.postedAt, attachments };
-        await fsCreate('/lores?documentId=' + encodeURIComponent(lore.id), doc);
-        remoteLores.unshift({ id:lore.id, comments:[], ...doc });
-        remoteOk = true;
+        await publishLore(lore);
         return { ok:true, shared:true };
       } catch(e){
         const local = { ...lore, attachments:(lore.attachments || []).map(({file, ...rest}) => rest) };
@@ -1116,7 +1146,7 @@ $('#post-form').addEventListener('submit', async e => {
   $('#post-date').disabled = false;
   toast(res.shared
     ? 'Preserved for everyone. Lore № ' + LoreStore.listLores().length + ' is in the shared register.'
-    : 'Saved on this device only — shared register unreachable (rules/bucket may not be set up yet).');
+    : 'Saved on this device only — ' + (res.error || 'shared register unreachable') + '. It will retry when you reopen the app.');
   openLore(lore.id);
 });
 
