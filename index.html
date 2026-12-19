@@ -303,14 +303,14 @@ textarea.field{min-height:170px;resize:vertical;line-height:1.65}
 .meme-form{margin-top:26px}
 .meme-preview{margin-top:16px}
 .meme-preview img,.meme-preview video{max-width:100%;max-height:420px;border-radius:22px;border:1px solid rgba(18,18,17,.12);display:block;box-shadow:0 22px 50px rgba(18,18,17,.14);background:#000}
-.meme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:22px 0 0}
+.meme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0 0}
 .meme-card{background:linear-gradient(160deg,#fffdf8,#fbf6ea);border:1px solid rgba(18,18,17,.11);border-radius:var(--r-card);padding:20px;box-shadow:0 22px 52px rgba(18,18,17,.10);overflow:hidden}
-.meme-card img,.meme-card video{width:100%;max-height:520px;object-fit:contain;border-radius:20px;background:#111;display:block}
+.meme-card img,.meme-card video{width:100%;height:240px;max-height:240px;object-fit:cover;border-radius:16px;background:#111;display:block}
 .meme-card h3{margin:16px 0 4px;font-size:clamp(24px,3vw,34px);font-weight:950;overflow-wrap:anywhere}
 .meme-card .meta{margin-top:14px;padding-top:0}
 .meme-actions{margin-top:16px}
 .meme-pending{padding:44px 20px;text-align:center;color:var(--muted);font-weight:750;border:1.5px dashed rgba(18,18,17,.28);border-radius:20px;background:rgba(255,255,255,.7)}
-@media(max-width:900px){.meme-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.meme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.meme-card img,.meme-card video{height:180px;max-height:180px}}
 @media(max-width:620px){#view-memes{padding-bottom:34px}.meme-card{padding:16px;border-radius:26px}}
 
 /* ---------- about / footer ---------- */
