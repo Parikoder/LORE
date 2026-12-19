@@ -584,7 +584,7 @@ footer .tamil{font-size:20px;color:#fff;font-weight:850}
           </div>
         </div>
 
-        <label>Files <span class="hint">(audio of the story being told, photos, evidence. Images up to 50 MB, audio up to 2 MB)</span></label>
+        <label>Files <span class="hint">(audio of the story being told, photos, evidence. Images and audio up to 50 MB each)</span></label>
         <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add audio or photo files">
           Tap to add audio or photos, or drop them here
         </div>
@@ -1045,9 +1045,9 @@ $('#post-date-unknown').addEventListener('change', e => {
   if (e.target.checked) $('#post-date').value = '';
 });
 
-/* attachments: images up to 50 MB (chunked to Drive), audio up to 2 MB */
+/* attachments: images and audio up to 50 MB each (chunked to Drive) */
 const MAX_IMAGE_FILE = 50 * 1024 * 1024;
-const MAX_AUDIO_FILE = 2 * 1024 * 1024;
+const MAX_AUDIO_FILE = 50 * 1024 * 1024;
 function renderFiles(){
   $('#file-list').innerHTML = state.files.map((f, i) =>
     '<li><span>' + (f.kind === 'audio' ? 'Audio' : 'Photo') + '</span>' +
@@ -1065,9 +1065,9 @@ function addFiles(fileList){
     const kind = file.type.startsWith('audio/') ? 'audio' : file.type.startsWith('image/') ? 'image' : null;
     if (!kind){ errs.push(file.name + ' is not audio or a photo.'); return; }
     const limit = kind === 'image' ? MAX_IMAGE_FILE : MAX_AUDIO_FILE;
-    if (file.size > limit){ errs.push(file.name + ' is over ' + (kind === 'image' ? '50' : '2') + ' MB. Trim it and try again.'); return; }
+    if (file.size > limit){ errs.push(file.name + ' is over 50 MB. Trim it and try again.'); return; }
     const reader = new FileReader();
-    reader.onload = () => { state.files.push({ kind, name:file.name, size:file.size, dataUrl:file.size <= MAX_AUDIO_FILE ? reader.result : '', file }); renderFiles(); };
+    reader.onload = () => { state.files.push({ kind, name:file.name, size:file.size, dataUrl:file.size <= 2 * 1024 * 1024 ? reader.result : '', file }); renderFiles(); };
     reader.onerror = () => { $('#err-files').textContent = 'Could not read ' + file.name + '.'; };
     reader.readAsDataURL(file);
   });

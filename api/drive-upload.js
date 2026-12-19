@@ -14,8 +14,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: 'Only image and audio files are allowed.' });
   }
   if (action === 'finalize') {
-    if (!isImage || !uploadId || !total || Number(size) > 50 * 1024 * 1024) {
-      return res.status(400).json({ ok: false, error: 'Images can be up to 50 MB.' });
+    if ((!isImage && !isAudio) || !uploadId || !total || Number(size) > 50 * 1024 * 1024) {
+      return res.status(400).json({ ok: false, error: 'Images and audio can be up to 50 MB.' });
     }
   } else if (!data || data.length > MAX_CHUNK_BASE64_LENGTH) {
     return res.status(400).json({ ok: false, error: 'Upload chunk is too large.' });

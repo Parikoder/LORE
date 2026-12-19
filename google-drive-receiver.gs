@@ -1,13 +1,13 @@
 /**
  * Lore Manager -> Google Drive receiver
  * Deploy as: Web app | Execute as: Me | Who has access: Anyone
- * Images up to 50 MB are uploaded in chunks; audio up to 2 MB.
+ * Images and audio up to 50 MB are uploaded in chunks.
  * Files are saved in a Drive folder named "Lore Manager Files".
  */
 const FOLDER_NAME = 'Lore Manager Files';
 const TEMP_FOLDER_NAME = 'Lore Manager Upload Parts';
 const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
-const MAX_AUDIO_BYTES = 2 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
 const MAX_CHUNK_BYTES = 2 * 1024 * 1024;
 const MAX_UPLOADS_PER_DAY = 100;
 
@@ -47,7 +47,7 @@ function saveChunk_(data) {
       index < 0 || total < 1 || total > 40 || index >= total) {
     throw new Error('Invalid upload chunk.');
   }
-  if (mimeType.indexOf('image/') !== 0) throw new Error('Chunked upload is for images only.');
+  if (!/^(image|audio)\//.test(mimeType)) throw new Error('Only image and audio files are allowed.');
   const bytes = decodeChecked_(data.data, MAX_CHUNK_BYTES);
   if (index === 0) checkDailyLimit_();
 
@@ -68,8 +68,8 @@ function finalizeUpload_(data) {
   if (!uploadId || !Number.isInteger(total) || total < 1 || total > 40) {
     throw new Error('Invalid upload.');
   }
-  if (mimeType.indexOf('image/') !== 0) throw new Error('Chunked upload is for images only.');
-  if (expectedSize > MAX_IMAGE_BYTES) throw new Error('Image is over 50 MB.');
+  if (!/^(image|audio)\//.test(mimeType)) throw new Error('Only image and audio files are allowed.');
+  if (expectedSize > maxBytesFor_(mimeType)) throw new Error('File is over 50 MB.');
 
   const folder = getOrCreateFolder_(TEMP_FOLDER_NAME);
   const parts = [];
@@ -80,7 +80,7 @@ function finalizeUpload_(data) {
     const file = files.next();
     const bytes = file.getBlob().getBytes();
     size += bytes.length;
-    if (size > MAX_IMAGE_BYTES) throw new Error('Image is over 50 MB.');
+    if (size > maxBytesFor_(mimeType)) throw new Error('File is over 50 MB.');
     parts.push({ file: file, bytes: bytes });
   }
   if (expectedSize && size !== expectedSize) throw new Error('Upload size mismatch. Please try again.');
