@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LORE MANAGER, பள்ளிகளின் கதை</title>
 <meta name="description" content="We all leave school one day. The stories shouldn't. A register of school lores, preserved by the people who lived them.">
 <meta property="og:type" content="website">
@@ -330,24 +330,118 @@ footer .tamil{font-size:20px;color:#fff;font-weight:850}
   .feed-head .btn{justify-self:start}
 }
 @media(max-width:620px){
-  .wrap{padding:0 16px}
-  nav{top:8px;padding:0 8px}
-  .nav-in{border-radius:20px;padding:8px}
-  .brand small{display:none}
-  .brand b{font-size:14px}
-  .brand .seal{width:38px;height:38px}
-  .nav-in{flex-wrap:wrap}
-  .nav-links{gap:2px;margin-left:0;width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  .nav-links::-webkit-scrollbar{display:none}
-  .nav-links button{padding:8px 9px;font-size:13.5px;white-space:nowrap}
-  .entry{padding:28px 16px 24px}
-  .entry h1{font-size:clamp(50px,15vw,72px)}
-  .entry form{padding:18px;border-radius:24px}
-  .art-chip.one{left:-4px}
-  .art-chip.two{right:-2px}
-  .card{min-height:0;padding:24px 22px}
-  .comments,.about{padding-left:18px;padding-right:18px}
   body{font-size:16px}
+  .wrap{padding:0 16px}
+  main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .btn{min-height:52px;padding:13px 22px}
+  .field{min-height:52px;padding:14px 15px;font-size:16px}
+  .eyebrow{font-size:11px;letter-spacing:.13em;padding:7px 11px}
+
+  /* Entry: a composed phone hero, not a shrunken desktop stack.
+     display:contents lets the crest sit between headline and lede/form. */
+  .entry{min-height:100svh;align-items:start;padding:calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom))}
+  .entry-shell{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
+  .entry-copy{display:contents}
+  .entry-copy>.eyebrow{grid-row:1;justify-self:start}
+  .entry h1{grid-row:2;font-size:clamp(47px,13.4vw,58px);line-height:.97;margin:15px 0 18px}
+  .entry-art{grid-row:3;width:min(252px,66vw);justify-self:center;margin:2px 0 20px}
+  .entry-art::before{inset:6% -3% -2% 7%;border-radius:30px;transform:rotate(4deg)}
+  .crest-card{padding:10px;border-radius:27px;transform:rotate(-2.5deg)}
+  .entry .crest{border-radius:19px}
+  .crest-caption{padding:11px 4px 2px;font-size:14px}
+  .crest-caption span:last-child{font-size:10.5px;letter-spacing:.1em}
+  .art-chip{font-size:11.5px;padding:8px 11px;max-width:62%}
+  .art-chip.one{left:-8px;top:20px;transform:rotate(-5deg)}
+  .art-chip.two{right:-8px;bottom:42px;transform:rotate(4deg)}
+  .entry .lede{grid-row:4;font-size:16.5px;line-height:1.52;margin:0 2px 16px;max-width:none}
+  .entry form{grid-row:5;gap:10px;padding:16px;border-radius:24px;box-shadow:0 22px 52px rgba(18,18,17,.13)}
+  .entry .or{margin:0}
+  .marquee{grid-row:6;margin-top:20px;padding:11px 0}
+  .marquee-track{gap:30px;font-size:27px}
+
+  /* App-like bottom navigation: brand seal + all four destinations, one row. */
+  nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));top:auto;z-index:60;padding:0}
+  .nav-in{padding:7px;border-radius:24px;gap:5px;box-shadow:0 22px 52px rgba(18,18,17,.20)}
+  .brand{padding:2px;border-radius:15px;flex:none}
+  .brand .seal{width:40px;height:40px;border-radius:12px}
+  .brand span{display:none}
+  .nav-links{flex:1;min-width:0;margin-left:0;display:grid;grid-template-columns:1.18fr 1.05fr .72fr minmax(52px,.9fr);gap:3px}
+  .nav-links button{min-height:46px;padding:7px 4px;font-size:13px;line-height:1.08;white-space:normal}
+  .name-chip{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap !important}
+
+  /* Feed */
+  .feed-head{padding:calc(30px + env(safe-area-inset-top)) 0 4px;gap:18px}
+  .feed-head h2{font-size:clamp(54px,15vw,66px);margin:15px 0 12px}
+  .feed-head p{font-size:16.5px;line-height:1.52}
+  .feed-head .btn{justify-self:stretch;width:100%}
+  .toolbar{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:40;gap:10px;margin:22px 0 4px;padding:10px;border-radius:22px}
+  .toolbar .search{flex:1 1 100%}
+  .toolbar .search input{min-height:50px}
+  .seg{width:100%}
+  .seg button{flex:1;min-height:46px;padding:10px 8px}
+  .count-line{margin:15px 3px 0}
+  #feed-list{gap:16px;margin-top:14px}
+  #view-feed{padding-bottom:34px}
+  .card{min-height:0;padding:25px 20px 20px;border-radius:26px}
+  .card::after{left:20px;right:20px}
+  .card h3{font-size:32px;margin:10px 0}
+  .card .preview{font-size:16px;line-height:1.58}
+  .meta{padding-top:19px}
+  .empty{padding:50px 20px;border-radius:28px;margin:18px 0 34px}
+  .empty h3{font-size:40px}
+  .empty p{font-size:16.5px}
+  .empty .btn{width:100%}
+
+  /* Detail + comments */
+  .back-btn{min-height:46px;margin:calc(20px + env(safe-area-inset-top)) 0 14px;padding:11px 16px}
+  .lore-full{padding:29px 20px 24px;border-radius:28px}
+  .lore-full h2{font-size:clamp(40px,11vw,49px);margin:12px 0 15px}
+  .lore-body{font-size:17px;line-height:1.72;margin-top:24px}
+  .attach{margin:20px 0}
+  .attach img{border-radius:18px}
+  .comments{margin-top:32px;padding:58px 16px 68px}
+  .comments h3{font-size:40px}
+  .comments .sub{font-size:16px;line-height:1.55;margin-bottom:20px}
+  .comment{padding:18px;border-radius:21px}
+  .comment .when{display:block;margin:3px 0 0}
+  .comment-form{padding:20px;border-radius:24px;margin-top:22px}
+  .comment-form textarea.field{min-height:132px}
+  .comment-form .btn{width:100%}
+  .toggle-row .seg{width:100%}
+
+  /* Post sheet + leaning character */
+  .sheet{margin:calc(24px + env(safe-area-inset-top)) 0 42px;padding:29px 18px 22px;border-radius:28px}
+  .sheet h2{font-size:clamp(46px,13vw,56px);margin:14px 0 12px}
+  .sheet .sub{font-size:16px;line-height:1.52}
+  label{margin:19px 0 8px}
+  .story-box{margin-top:140px}
+  .story-character,.story-character-arm{left:0;bottom:calc(100% - 62px);width:min(252px,68vw)}
+  .story-box textarea{min-height:190px}
+  .lift-hand{top:-52px;right:0;min-height:44px;padding:10px 16px}
+  .check{align-items:flex-start;line-height:1.4;padding:6px 0}
+  .check input{flex:none;width:22px;height:22px;margin-top:1px}
+  .drop{min-height:104px;display:grid;place-items:center;padding:26px 18px;border-radius:21px}
+  .file-list li{padding:10px 12px}
+  .file-list button{min-width:44px;min-height:44px}
+
+  /* About / footer / toast */
+  .about{margin-top:calc(24px + env(safe-area-inset-top));padding:62px 18px 68px}
+  .about .crest{width:min(232px,64vw);border-width:6px;border-radius:24px;margin-bottom:28px}
+  .about h2{font-size:clamp(44px,12.5vw,54px);margin:17px auto 22px}
+  .about p{font-size:16.5px;line-height:1.7}
+  .about .sign{font-size:18px}
+  footer{padding:30px 18px calc(112px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom));width:calc(100vw - 32px)}
+}
+@media(max-width:380px){
+  .entry h1{font-size:47px}
+  .entry-art{width:min(234px,66vw)}
+  .art-chip{font-size:11px;padding:7px 10px}
+  .brand .seal{width:37px;height:37px}
+  .nav-links button{font-size:12.5px;padding-left:2px;padding-right:2px}
+  .feed-head h2{font-size:54px}
+  .card h3{font-size:30px}
+  .story-character,.story-character-arm{width:min(238px,68vw)}
 }
 </style>
 </head>
