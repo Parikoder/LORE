@@ -104,6 +104,8 @@ nav{position:sticky;top:12px;z-index:50;padding:0 14px}
   animation:flip-in .55s var(--spring) both,shimmer 3.2s ease-in-out infinite;
 }
 @supports ((-webkit-background-clip:text) or (background-clip:text)){.flip-word{-webkit-text-fill-color:transparent}}
+.shine-text{display:inline-block;color:var(--red);background:linear-gradient(100deg,var(--red) 35%,var(--gold) 50%,var(--red) 65%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;animation:shimmer 3.2s ease-in-out infinite}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){.shine-text{-webkit-text-fill-color:transparent}}
 @keyframes shimmer{0%{background-position:110% 50%}55%,100%{background-position:-110% 50%}}
 @keyframes flip-in{from{opacity:0;transform:translateY(.45em) rotateX(70deg)}to{opacity:1;transform:none}}
 .entry .lede{color:var(--ink-soft);font-size:clamp(18px,2vw,21px);line-height:1.55;max-width:39ch;margin:0 0 28px;font-weight:550}
@@ -479,7 +481,7 @@ footer .tamil{font-size:20px;color:#fff;font-weight:850}
       <div class="feed-head">
         <div>
           <span class="eyebrow">The shared school archive</span>
-          <h2>The <em>Register</em></h2>
+          <h2><span class="shine-text">The Register</span></h2>
           <p>Every lore preserved so far, signed or unsigned. Open one, and add what you remember.</p>
         </div>
         <button class="btn red" data-nav="post">Post a lore →</button>
@@ -530,7 +532,7 @@ footer .tamil{font-size:20px;color:#fff;font-weight:850}
     <section id="view-post" class="hidden" aria-label="Post a lore">
       <form class="sheet" id="post-form" novalidate>
         <span class="eyebrow">Add to the archive</span>
-        <h2>Post a <em>lore</em></h2>
+        <h2><span class="shine-text">Post a lore</span></h2>
         <p class="sub">For the ones who come after us, and for us when we are forty and arguing about how it really went.</p>
 
         <label for="post-subject">Subject</label>
