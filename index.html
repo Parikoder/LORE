@@ -674,7 +674,28 @@ const LoreStore = (() => {
     if (!r.ok) throw new Error('Firestore ' + r.status);
     return r.json();
   }
+  async function fileToBase64(file){
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
+  }
   async function uploadFile(loreId, att){
+    const driveRes = await fetch('/api/drive-upload', {
+      method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        loreId, name:att.name, mimeType:att.file.type || 'application/octet-stream',
+        data: await fileToBase64(att.file)
+      })
+    });
+    const drive = await driveRes.json().catch(() => null);
+    if (driveRes.ok && drive && drive.ok && drive.url) return drive.url;
+    if (!drive || drive.code !== 'drive_not_configured') {
+      throw new Error((drive && drive.error) || 'Google Drive upload failed');
+    }
+    // Temporary fallback only until DRIVE_UPLOAD_URL is configured in Vercel.
     const safe = att.name.replace(/[^\w.\-]+/g, '_');
     const path = loreId + '/' + Date.now().toString(36) + '-' + safe;
     const r = await fetch(SB.url + '/storage/v1/object/' + SB.bucket + '/' + path, {
