@@ -90,14 +90,15 @@ nav{position:sticky;top:12px;z-index:50;padding:0 14px}
 .entry-shell{width:min(1160px,100%);margin:0 auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:clamp(28px,6vw,76px);align-items:center}
 .entry-copy{min-width:0}
 .entry h1{font-size:clamp(54px,8.2vw,104px);margin:22px 0 20px;font-weight:950}
-.entry h1 .flip{
-  display:inline-block;min-width:4.7ch;text-align:left;color:var(--red);
-  background:linear-gradient(100deg,var(--red) 20%,#ff7a59 42%,var(--gold) 55%,var(--red) 78%);
-  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  animation:shimmer 3.2s ease-in-out infinite;
+.entry h1 .flip{display:inline-block;min-width:4.7ch;text-align:left;color:var(--red)}
+.flip-word{
+  display:inline-block;color:var(--red);opacity:1;
+  background:linear-gradient(100deg,var(--red) 35%,var(--gold) 50%,var(--red) 65%);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+  animation:flip-in .55s var(--spring) both,shimmer 3.2s ease-in-out infinite;
 }
-@keyframes shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.flip-word{display:inline-block;animation:flip-in .55s var(--spring) both}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){.flip-word{-webkit-text-fill-color:transparent}}
+@keyframes shimmer{0%{background-position:110% 50%}55%,100%{background-position:-110% 50%}}
 @keyframes flip-in{from{opacity:0;transform:translateY(.45em) rotateX(70deg)}to{opacity:1;transform:none}}
 .entry .lede{color:var(--ink-soft);font-size:clamp(18px,2vw,21px);line-height:1.55;max-width:39ch;margin:0 0 28px;font-weight:550}
 .entry form{
@@ -167,7 +168,7 @@ textarea.field{min-height:170px;resize:vertical;line-height:1.65}
 .lift-hand{position:absolute;z-index:3;right:0;top:-54px;border:1.5px solid rgba(18,18,17,.18);background:rgba(255,253,248,.92);color:var(--ink);border-radius:999px;padding:9px 18px;font-family:var(--sans);font-size:14px;font-weight:850;cursor:pointer;box-shadow:0 10px 24px rgba(18,18,17,.10);transition:transform .35s var(--spring),background-color .2s var(--ease),color .2s var(--ease)}
 .lift-hand:hover{transform:translateY(-2px)}
 .lift-hand:active{transform:scale(.94)}
-.lift-hand[aria-pressed="true"]{background:var(--ink);color:var(--stock)}
+.lift-hand[aria-pressed="true"]{background:var(--ink);color:#f3f1eb}
 .field.err{border-color:var(--red)}
 .err-msg{color:var(--red-dark);font-size:14px;font-weight:650;margin-top:7px;min-height:1.2em}
 
