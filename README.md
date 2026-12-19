@@ -15,15 +15,18 @@ Single self-contained `index.html`, no build step.
 - **Vercel:** Add New → Project → import that repo → Framework Preset: Other →
   Deploy. No build command, no output directory change.
 
-## Honest v1 limit
+## Shared backend (v2)
 
-Posts, comments and attachments currently save in each visitor's own browser
-(localStorage), so visitors do not yet see each other's lores. The six starter
-lores are examples, tagged "starter lore", posted anonymously.
+Lore/comment text lives in Firebase Firestore (project `loreparikshith`,
+collections `lores` + `lores/{id}/comments`); audio/photo attachments live in
+Supabase Storage (public bucket `lore-files`). The page talks to both over
+plain REST with public web keys only — security is enforced by Firestore
+rules (anyone reads/creates, nobody edits/deletes) and Supabase storage
+policies (anonymous upload + public read, no overwrite/delete).
 
-To make it truly shared, connect a free hosted database (Supabase or Firebase).
-All storage goes through one marked `LoreStore` object at the top of the script
-in `index.html`; swapping in the backend means replacing only those method bodies.
+If the shared register is unreachable (rules/bucket not set up yet, or
+offline), the app degrades gracefully: starter lores still show, and new
+posts/comments save in the visitor's own browser with a clear toast saying so.
 
 ## Design
 
