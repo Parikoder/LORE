@@ -1610,7 +1610,8 @@ function tamilToTanglish(input){
   let mediaRecorder = null, mediaStream = null, voiceChunks = [], voiceSegments = [],
       voiceStartedAt = 0, voiceTimer = null, voiceStopResolve = null,
       voiceDiscard = false, voiceLevels = [], voiceAnalyser = null, voiceAudioCtx = null, voiceFallbackTried = false,
-      recTrackStream = null, recGotResult = false, recWatchdog = null;
+      recTrackStream = null, recGotResult = false, recWatchdog = null,
+      voiceMode = 'live', transcribeConfigured = null, transcribePromise = null;
   const voiceBox = $('#voice-box'), voiceList = $('#voice-list'),
         voiceLive = $('#voice-live'), voiceTimerEl = $('#voice-timer');
   const fmtDur = sec => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
@@ -1747,6 +1748,7 @@ function tamilToTanglish(input){
           state.files.push({ kind:'audio', name:file.name, size:file.size, dataUrl, file, voiceId:id });
           voiceSegments.push({ id, url:URL.createObjectURL(blob), seconds, size:file.size, peaks:toPeaks(voiceLevels) });
           renderFiles();
+          if (voiceMode === 'record') transcribePromise = transcribeVoice(blob, file);
         }
         renderVoiceBox();
         if (done) done();
@@ -1772,7 +1774,40 @@ function tamilToTanglish(input){
       return new Promise(resolve => { voiceStopResolve = resolve; try { mediaRecorder.stop(); } catch (e) { resolve(); } });
     return Promise.resolve();
   }
-  window.__flushVoiceRecording = stopVoice;
+  async function transcribeVoice(blob, file){
+    setStatus('story', 'Transcribing your voice to Tanglish…');
+    try {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000)
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      const r = await fetch('/api/transcribe', {
+        method:'POST', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ name:file.name, type:file.type || blob.type, data:btoa(binary) })
+      });
+      const result = await r.json().catch(() => null);
+      if (!r.ok || !result || !result.ok) throw new Error((result && result.error) || ('Transcription failed (' + r.status + ')'));
+      if (result.text) insertAtCursor(targets.story.field, tamilToTanglish(result.text));
+      setStatus('story', result.text
+        ? 'Tanglish text added above. Your voice is in the box below — speak again or post the lore.'
+        : 'No speech heard in that recording. Your voice is saved below; try speaking again.');
+    } catch (e) {
+      setStatus('story', 'Voice saved below, but transcription failed: ' + esc(e.message || e) + ' You can type the story or speak again.');
+    }
+  }
+  async function checkTranscribeConfigured(){
+    if (transcribeConfigured !== null) return transcribeConfigured;
+    try {
+      const r = await fetch('/api/transcribe');
+      const result = await r.json().catch(() => null);
+      transcribeConfigured = !!(r.ok && result && result.configured);
+    } catch (e) { transcribeConfigured = false; }
+    return transcribeConfigured;
+  }
+  window.__flushVoiceRecording = async () => {
+    await stopVoice();
+    if (transcribePromise) await transcribePromise;
+  };
   window.__clearVoiceBox = () => { voiceSegments.forEach(seg => URL.revokeObjectURL(seg.url)); voiceSegments = []; renderVoiceBox(); };
 
   function setStatus(name, html){ targets[name].status.innerHTML = html; }
@@ -1811,12 +1846,10 @@ function tamilToTanglish(input){
     clearTimeout(restartTimer);
     if (rec){ try { rec.stop(); } catch (e) {} }
     renderButtons();
-    if (announce && active) setStatus(active, active === 'story' ? 'Tamil speech becomes Tanglish text, and your voice is recorded below.' : '');
+    if (announce && active) setStatus(active, active === 'story' ? (voiceMode === 'record' ? 'Transcribing your voice to Tanglish…' : 'Tamil speech becomes Tanglish text, and your voice is recorded below.') : '');
   }
-  async function start(name){
-    if (wantRecording && active === name){ stop(true); return; }
-    if (wantRecording) stop(false);
-    active = name; wantRecording = true; fatal = false; voiceFallbackTried = false;
+  function startRecognition(name){
+    active = name; wantRecording = true; fatal = false; voiceFallbackTried = false; voiceMode = 'live';
     rec = new SR();
     rec.lang = 'ta-IN';
     rec.continuous = true;
@@ -1873,47 +1906,46 @@ function tamilToTanglish(input){
         } catch (e) {} } }, 250);
       } else renderButtons();
     };
-    rec.onstart = () => setStatus(name, 'Listening… speak in Tamil, tap stop when done.');
+    rec.onstart = () => setStatus(name, name === 'story'
+      ? 'Listening… speak in Tamil, tap stop when done. (Text only until voice transcription is set up.)'
+      : 'Listening… speak in Tamil, tap stop when done.');
     try {
-      if (name === 'story' && window.SpeechRecognition && navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
-        /* One mic stream shared by BOTH: MediaRecorder records it, and
-           recognition transcribes the same track via start(track).
-           Two separate mic grabs starve recognition (voice ok, no text). */
-        setStatus(name, 'Starting mic…');
-        const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
-        if (!wantRecording || active !== name){ stream.getTracks().forEach(t => t.stop()); return; }
-        recTrackStream = stream;
-        await startVoice(stream);
-        recGotResult = false;
-        try { rec.start(stream.getAudioTracks()[0].clone()); }
-        catch (e) { recTrackStream = null; stopVoice(); rec.start(); }
-        /* Watchdog: loud speech but zero transcript = this browser cannot
-           share the track. Fall back to transcription-only (like duplicate). */
-        const watchdogStart = Date.now();
-        recWatchdog = setInterval(() => {
-          if (recGotResult || !wantRecording){ clearInterval(recWatchdog); recWatchdog = null; return; }
-          const loud = voiceLevels.filter(v => v > 0.18).length;
-          if (Date.now() - watchdogStart > 8000 && loud > 50){
-            clearInterval(recWatchdog); recWatchdog = null;
-            voiceFallbackTried = true;
-            recTrackStream = null;
-            stopVoice();
-            setStatus(name, 'This browser can’t record and transcribe together, so voice stopped — transcription continues. Speak in Tamil.');
-            try { rec.abort(); } catch (e) {}
-          }
-        }, 500);
-      } else {
-        rec.start();
-        if (name === 'story')
-          setStatus(name, 'Listening… speak in Tamil. (Voice recording needs a newer Chrome — text only in this browser.)');
-      }
+      rec.start();
       renderButtons();
-      if (name !== 'story') setStatus(name, 'Listening… speak in Tamil, tap stop when done.');
       targets[name].field.focus();
     } catch (e) {
       wantRecording = false; renderButtons();
       toast('Could not start the microphone. Typing still works.');
     }
+  }
+  /* Story dictation, two modes:
+     - Transcription service configured: record voice only, then the saved
+       audio is transcribed to Tanglish text on stop. Text + voice together,
+       because the browser cannot do both live on this device.
+     - Not configured yet: live browser transcription only (like duplicate),
+       so Tanglish text always works. */
+  async function start(name){
+    if (wantRecording && active === name){ stop(true); return; }
+    if (wantRecording) stop(false);
+    if (name !== 'story'){ startRecognition(name); return; }
+    active = 'story'; wantRecording = true; fatal = false;
+    renderButtons();
+    setStatus('story', 'Starting mic…');
+    const configured = await checkTranscribeConfigured();
+    if (!wantRecording || active !== 'story') return;
+    if (configured){
+      voiceMode = 'record';
+      await startVoice();
+      if (!wantRecording || active !== 'story'){ stopVoice(); return; }
+      if (mediaRecorder){
+        renderButtons();
+        setStatus('story', 'Recording your voice… speak in Tamil, tap Stop and the Tanglish text will appear.');
+        targets.story.field.focus();
+        return;
+      }
+      voiceMode = 'live'; wantRecording = false;
+    }
+    startRecognition('story');
   }
   targets.story.btn.addEventListener('click', () => start('story'));
   targets.subject.btn.addEventListener('click', () => start('subject'));
