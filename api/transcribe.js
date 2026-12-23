@@ -66,7 +66,7 @@ export default async function handler(req, res) {
   // Strip codec parameters; Gemini wants a plain audio mime type.
   const mimeType = type.split(';')[0].trim();
 
-  const models = [process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+  const models = [process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
   let lastError = null;
   for (const model of models) {
     try {
