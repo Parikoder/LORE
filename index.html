@@ -1609,7 +1609,8 @@ function tamilToTanglish(input){
      attached to the lore as an audio file when posting. */
   let mediaRecorder = null, mediaStream = null, voiceChunks = [], voiceSegments = [],
       voiceStartedAt = 0, voiceTimer = null, voiceStopResolve = null,
-      voiceDiscard = false, voiceLevels = [], voiceAnalyser = null, voiceAudioCtx = null, voiceFallbackTried = false;
+      voiceDiscard = false, voiceLevels = [], voiceAnalyser = null, voiceAudioCtx = null, voiceFallbackTried = false,
+      recTrackStream = null, recGotResult = false, recWatchdog = null;
   const voiceBox = $('#voice-box'), voiceList = $('#voice-list'),
         voiceLive = $('#voice-live'), voiceTimerEl = $('#voice-timer');
   const fmtDur = sec => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
@@ -1709,10 +1710,11 @@ function tamilToTanglish(input){
     state.files = state.files.filter(f => f.voiceId !== btn.dataset.removeVoice);
     renderFiles(); renderVoiceBox();
   });
-  async function startVoice(){
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return;
+  async function startVoice(existingStream){
+    if (!window.MediaRecorder) return;
+    if (!existingStream && (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)) return;
     try {
-      mediaStream = await navigator.mediaDevices.getUserMedia({ audio:true });
+      mediaStream = existingStream || await navigator.mediaDevices.getUserMedia({ audio:true });
       const mime = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg']
         .find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
       mediaRecorder = new MediaRecorder(mediaStream, mime ? { mimeType:mime } : undefined);
@@ -1803,6 +1805,8 @@ function tamilToTanglish(input){
   }
   function stop(announce){
     wantRecording = false;
+    if (recWatchdog){ clearInterval(recWatchdog); recWatchdog = null; }
+    recTrackStream = null;
     stopVoice();
     clearTimeout(restartTimer);
     if (rec){ try { rec.stop(); } catch (e) {} }
@@ -1819,6 +1823,8 @@ function tamilToTanglish(input){
     rec.interimResults = true;
     rec.maxAlternatives = 1;
     rec.onresult = event => {
+      recGotResult = true;
+      if (recWatchdog){ clearInterval(recWatchdog); recWatchdog = null; }
       let interim = '';
       for (let i = event.resultIndex; i < event.results.length; i++){
         const result = event.results[i];
@@ -1860,18 +1866,50 @@ function tamilToTanglish(input){
       // Chrome ends sessions after silence even in continuous mode: resume while the user still wants recording.
       if (wantRecording && !fatal && active === name){
         clearTimeout(restartTimer);
-        restartTimer = setTimeout(() => { if (wantRecording && active === name){ try { rec.start(); } catch (e) {} } }, 250);
+        restartTimer = setTimeout(() => { if (wantRecording && active === name){ try {
+          if (recTrackStream && recTrackStream.getAudioTracks()[0] && recTrackStream.getAudioTracks()[0].readyState === 'live')
+            rec.start(recTrackStream.getAudioTracks()[0].clone());
+          else rec.start();
+        } catch (e) {} } }, 250);
       } else renderButtons();
     };
     rec.onstart = () => setStatus(name, 'Listening… speak in Tamil, tap stop when done.');
     try {
-      rec.start();
+      if (name === 'story' && window.SpeechRecognition && navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+        /* One mic stream shared by BOTH: MediaRecorder records it, and
+           recognition transcribes the same track via start(track).
+           Two separate mic grabs starve recognition (voice ok, no text). */
+        setStatus(name, 'Starting mic…');
+        const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+        if (!wantRecording || active !== name){ stream.getTracks().forEach(t => t.stop()); return; }
+        recTrackStream = stream;
+        await startVoice(stream);
+        recGotResult = false;
+        try { rec.start(stream.getAudioTracks()[0].clone()); }
+        catch (e) { recTrackStream = null; stopVoice(); rec.start(); }
+        /* Watchdog: loud speech but zero transcript = this browser cannot
+           share the track. Fall back to transcription-only (like duplicate). */
+        const watchdogStart = Date.now();
+        recWatchdog = setInterval(() => {
+          if (recGotResult || !wantRecording){ clearInterval(recWatchdog); recWatchdog = null; return; }
+          const loud = voiceLevels.filter(v => v > 0.18).length;
+          if (Date.now() - watchdogStart > 8000 && loud > 50){
+            clearInterval(recWatchdog); recWatchdog = null;
+            voiceFallbackTried = true;
+            recTrackStream = null;
+            stopVoice();
+            setStatus(name, 'This browser can’t record and transcribe together, so voice stopped — transcription continues. Speak in Tamil.');
+            try { rec.abort(); } catch (e) {}
+          }
+        }, 500);
+      } else {
+        rec.start();
+        if (name === 'story')
+          setStatus(name, 'Listening… speak in Tamil. (Voice recording needs a newer Chrome — text only in this browser.)');
+      }
       renderButtons();
-      setStatus(name, 'Listening… speak in Tamil, tap stop when done.');
+      if (name !== 'story') setStatus(name, 'Listening… speak in Tamil, tap stop when done.');
       targets[name].field.focus();
-      /* Voice recording joins AFTER transcription is running, never before:
-         grabbing the mic first can starve SpeechRecognition on some phones. */
-      if (name === 'story') setTimeout(() => { if (wantRecording && active === 'story') startVoice(); }, 600);
     } catch (e) {
       wantRecording = false; renderButtons();
       toast('Could not start the microphone. Typing still works.');
