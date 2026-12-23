@@ -19,6 +19,7 @@ async function callGemini(key, model, type, data) {
     'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
     {
       method: 'POST',
+      signal: AbortSignal.timeout(30000),
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         contents: [{
@@ -65,7 +66,7 @@ export default async function handler(req, res) {
   // Strip codec parameters; Gemini wants a plain audio mime type.
   const mimeType = type.split(';')[0].trim();
 
-  const models = [process.env.GEMINI_MODEL || 'gemini-2.5-flash', 'gemini-flash-latest'];
+  const models = [process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
   let lastError = null;
   for (const model of models) {
     try {
@@ -73,8 +74,10 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, text });
     } catch (err) {
       lastError = err;
-      // Only fall through to the next model if this one is unavailable.
-      if (err.status !== 404 && err.status !== 400) break;
+      // Fall through on unavailable model or a slow/hung attempt.
+      const timedOut = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
+      if (timedOut) err.message = 'Gemini took too long to transcribe (' + model + ').';
+      if (!timedOut && err.status !== 404 && err.status !== 400) break;
     }
   }
   return res.status(502).json({ ok: false, error: (lastError && lastError.message) || 'Transcription failed.' });
