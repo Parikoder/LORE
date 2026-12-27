@@ -1036,7 +1036,11 @@ const LoreStore = (() => {
       const remote = remoteLores.map(l => ({ ...l, comments:[...(l.comments || []), ...(pending[l.id] || [])] }));
       const remoteIds = new Set(remote.map(l => l.id));
       const localOnly = mine.filter(l => !remoteIds.has(l.id));
-      return [...remote, ...localOnly];
+      /* Hidden in this site at Parikshith's request (2026-12-27);
+         the document still exists in Firestore — remove the ID to unhide. */
+      const HIDDEN_LORE_IDS = new Set(['lore-mxzylim3h7qdf']);
+      return [...remote, ...localOnly]
+        .filter(l => !HIDDEN_LORE_IDS.has(l.id));
     },
     listLores(){ return this.listAll().filter(l => l.type !== 'meme'); },
     listMemes(){
